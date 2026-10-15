@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SakhiShield - SOS Emergency</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #fff0f5;
+      color: #333;
+    }
+
+    header {
+      background: #c2185b;
+      color: white;
+      padding: 18px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+    }
+
+    header p {
+      margin: 6px 0 0;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px;
+      background: white;
+      box-shadow: 0 2px 8px #00000012;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #c2185b;
+      font-weight: bold;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    nav a:hover {
+      background: #ffe4ef;
+    }
+
+    nav a.active {
+      background: #c2185b;
+      color: white;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 30px 20px;
+      border-radius: 18px;
+      box-shadow: 0 5px 20px #00000012;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .sos-button {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      border: 8px solid #ffc1d5;
+      background: #e60045;
+      color: white;
+      font-size: 30px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px 20px #e6004540;
+      transition: 0.2s;
+    }
+
+    .sos-button:hover {
+      transform: scale(1.03);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #message {
+      margin: 20px 0;
+      font-weight: bold;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .cancel {
+      background: #555;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+      margin: 15px auto;
+    }
+
+    .info {
+      background: #fff3cd;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+      font-size: 14px;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .back {
+      display: inline-block;
+      margin-top: 20px;
+      background: #c2185b;
+      color: white;
+      padding: 12px 25px;
+      text-decoration: none;
+      border-radius: 8px;
+    }
+
+    .whatsapp-button {
+      display: none;
+      margin: 15px auto;
+      background: #25D366;
+      color: white;
+      border: none;
+      padding: 15px 22px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .location-status {
+      font-size: 14px;
+      color: #555;
+      margin-top: 10px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .accuracy-warning {
+      background: #fff3cd;
+      color: #795400;
+      border: 1px solid #ffda75;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 15px 0;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .accuracy-good {
+      background: #e8f5e9;
+      color: #216b2d;
+      border: 1px solid #a5d6a7;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 15px 0;
+      display: none;
+      line-height: 1.6;
+    }
+
+    /* =========================
+       SOS HISTORY
+    ========================= */
+
+    .history-card {
+      background: white;
+      padding: 25px 20px;
+      border-radius: 18px;
+      box-shadow: 0 5px 20px #00000012;
+    }
+
+    .history-card h2 {
+      color: #c2185b;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .history-subtitle {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .refresh-button {
+      border: none;
+      background: #c2185b;
+      color: white;
+      padding: 11px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .refresh-button:hover {
+      background: #a3154d;
+    }
+
+    .history-loading {
+      color: #666;
+      padding: 20px;
+    }
+
+    .history-empty {
+      background: #fff5f8;
+      border: 1px solid #ffd1df;
+      padding: 20px;
+      border-radius: 12px;
+      color: #666;
+    }
+
+    .history-error {
+      background: #ffebee;
+      color: #b71c1c;
+      border: 1px solid #ef9a9a;
+      padding: 15px;
+      border-radius: 10px;
+      line-height: 1.5;
+    }
+
+    .sos-history-item {
+      border: 1px solid #f0c9d7;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 15px;
+      text-align: left;
+      background: #fffafb;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .history-number {
+      font-weight: bold;
+      color: #c2185b;
+      font-size: 17px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .status-active {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .status-closed {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .status-other {
+      background: #eeeeee;
+      color: #555;
+    }
+
+    .history-detail {
+      margin: 8px 0;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .history-label {
+      font-weight: bold;
+      color: #555;
+    }
+
+    .map-button {
+      display: inline-block;
+      margin-top: 10px;
+      background: #1976d2;
+      color: white;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .map-button:hover {
+      background: #125ea8;
+    }
+
+    .no-location {
+      color: #888;
+      font-style: italic;
+    }
+
+    @media(max-width: 500px) {
+      .container {
+        margin: 15px auto;
+        padding: 12px;
+      }
+
+      .card,
+      .history-card {
+        padding: 25px 15px;
+      }
+
+      .sos-button {
+        width: 160px;
+        height: 160px;
+      }
+
+      nav {
+        gap: 5px;
+      }
+
+      nav a {
+        font-size: 13px;
+        padding: 7px 9px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>🛡️ SakhiShield</h1>
+    <p>Emergency SOS System</p>
+  </header>
+
+  <nav>
+    <a href="/dashboard.html">🏠 Dashboard</a>
+    <a href="/location.html">📍 Live Location</a>
+    <a class="active" href="/sos.html">🚨 SOS</a>
+    <a href="/incidents.html">📋 Incidents</a>
+    <a href="/settings.html">⚙️ Settings</a>
+  </nav>
+
+  <div class="container">
+
+    <!-- =========================
+         SOS SECTION
+    ========================== -->
+
+    <div class="card">
+
+      <h2>🚨 Emergency SOS</h2>
+
+      <p>
+        Press the button below to activate an SOS alert.
+      </p>
+
+      <p style="color:#c2185b;font-weight:bold;">
+        Your safety matters!
+      </p>
+
+      <br>
+
+      <button
+        id="sosButton"
+        class="sos-button"
+        onclick="startSOS()">
+        SOS
+      </button>
+
+      <div id="message" role="status" aria-live="polite">
+        Press SOS to start the emergency countdown.
+      </div>
+
+      <div id="locationStatus" class="location-status"></div>
+
+      <div
+        id="accuracyWarning"
+        class="accuracy-warning"
+        role="alert">
+      </div>
+
+      <div id="accuracyGood" class="accuracy-good"></div>
+
+      <button
+        id="cancelButton"
+        class="cancel"
+        onclick="cancelSOS()">
+        Cancel SOS
+      </button>
+
+      <button
+        id="whatsappButton"
+        class="whatsapp-button"
+        onclick="openWhatsApp()">
+        💚 Share SOS on WhatsApp
+      </button>
+
+      <div class="info">
+        <b>Important:</b>
+        This page records an SOS incident in your SakhiShield
+        database. WhatsApp opens a prepared message that you
+        must send manually. It does not automatically send
+        WhatsApp messages, SMS, or call emergency services.
+        GPS accuracy depends on your device and location services.
+      </div>
+
+      <a href="/dashboard.html" class="back">
+        Back to Dashboard
+      </a>
+
+    </div>
+
+
+    <!-- =========================
+         SOS HISTORY SECTION
+    ========================== -->
+
+    <div class="history-card">
+
+      <h2>📋 SOS History</h2>
+
+      <div class="history-subtitle">
+        Your previous SOS incidents are shown below.
+      </div>
+
+      <button
+        id="refreshHistoryButton"
+        class="refresh-button"
+        onclick="loadSOSHistory()">
+        🔄 Refresh History
+      </button>
+
+      <div id="historyContainer">
+        <div class="history-loading">
+          Loading SOS history...
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <script>
+    "use strict";
+
+    const API = window.location.origin;
+    const token = localStorage.getItem("token");
+
+    let countdownTimer = null;
+    let countdown = 5;
+    let cancelled = false;
+    let sosInProgress = false;
+
+    let currentLatitude = null;
+    let currentLongitude = null;
+    let currentAccuracy = null;
+    let locationTimestamp = null;
+
+    let whatsappMessage = "";
+    let trustedPhone = "";
+
+    const sosButton =
+      document.getElementById("sosButton");
+
+    const cancelButton =
+      document.getElementById("cancelButton");
+
+    const message =
+      document.getElementById("message");
+
+    const whatsappButton =
+      document.getElementById("whatsappButton");
+
+    const locationStatus =
+      document.getElementById("locationStatus");
+
+    const accuracyWarning =
+      document.getElementById("accuracyWarning");
+
+    const accuracyGood =
+      document.getElementById("accuracyGood");
+
+    const historyContainer =
+      document.getElementById("historyContainer");
+
+    const refreshHistoryButton =
+      document.getElementById("refreshHistoryButton");
+
+
+    /* =========================
+       LOGIN CHECK
+    ========================== */
+
+    if (!token) {
+      alert("Please login first.");
+      window.location.href = "/index.html";
+    }
+
+
+    /* =========================
+       LOCATION ACCURACY SETTINGS
+    ========================== */
+
+    const GOOD_ACCURACY_METERS = 100;
+    const WARNING_ACCURACY_METERS = 500;
+
+
+    /* =========================
+       START SOS COUNTDOWN
+    ========================== */
+
+    function startSOS() {
+
+      if (!token || countdownTimer || sosInProgress) {
+        return;
+      }
+
+      cancelled = false;
+      countdown = 5;
+
+      currentLatitude = null;
+      currentLongitude = null;
+      currentAccuracy = null;
+      locationTimestamp = null;
+
+      whatsappMessage = "";
+      trustedPhone = "";
+
+      whatsappButton.style.display = "none";
+      locationStatus.textContent = "";
+
+      accuracyWarning.style.display = "none";
+      accuracyGood.style.display = "none";
+
+      sosButton.disabled = true;
+      cancelButton.style.display = "inline-block";
+
+      message.textContent =
+        "SOS will activate in " +
+        countdown +
+        " seconds. Press Cancel if this is a mistake.";
+
+      countdownTimer = setInterval(function() {
+
+        countdown--;
+
+        if (countdown > 0) {
+
+          message.textContent =
+            "SOS activating in " +
+            countdown +
+            " seconds...";
+
+        } else {
+
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+
+          message.textContent =
+            "Getting your current location...";
+
+          activateSOS();
+        }
+
+      }, 1000);
+    }
+
+
+    /* =========================
+       CANCEL SOS
+    ========================== */
+
+    function cancelSOS() {
+
+      if (countdownTimer) {
+
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+
+      if (sosInProgress) {
+
+        message.textContent =
+          "SOS processing has already started. Please check the incident status.";
+
+        return;
+      }
+
+      cancelled = true;
+
+      sosButton.disabled = false;
+      sosButton.textContent = "SOS";
+
+      cancelButton.style.display = "none";
+
+      message.textContent =
+        "SOS cancelled. No incident was created by this countdown.";
+    }
+
+
+    /* =========================
+       GET USER INFORMATION
+    ========================== */
+
+    function getUserInfo() {
+
+      try {
+
+        return JSON.parse(
+          localStorage.getItem("user") || "{}"
+        ) || {};
+
+      } catch (error) {
+
+        console.error(
+          "Unable to read user:",
+          error
+        );
+
+        return {};
+      }
+    }
+
+
+    /* =========================
+       FETCH TRUSTED CONTACT
+    ========================== */
+
+    async function getTrustedContact() {
+
+      try {
+
+        const response = await fetch(
+          API + "/api/contacts",
+          {
+            method: "GET",
+            headers: {
+              "Authorization":
+                "Bearer " + token
+            }
+          }
+        );
+
+        if (response.status === 401) {
+
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+
+          alert(
+            "Session expired. Please login again."
+          );
+
+          window.location.href = "/index.html";
+
+          return null;
+        }
+
+        if (!response.ok) {
+
+          throw new Error(
+            "Could not fetch trusted contacts."
+          );
+        }
+
+        const data =
+          await response.json();
+
+        let contacts = [];
+
+        if (Array.isArray(data)) {
+
+          contacts = data;
+
+        } else if (
+          Array.isArray(data.contacts)
+        ) {
+
+          contacts = data.contacts;
+
+        } else if (
+          Array.isArray(data.data)
+        ) {
+
+          contacts = data.data;
+
+        } else if (data.contact) {
+
+          contacts = [data.contact];
+
+        } else if (
+          data.contacts &&
+          typeof data.contacts === "object"
+        ) {
+
+          contacts = [data.contacts];
+        }
+
+        const contact =
+          contacts.find(function(item) {
+
+            return item &&
+              (
+                item.phone ||
+                item.phoneNumber ||
+                item.mobile
+              );
+          });
+
+        if (!contact) {
+          return null;
+        }
+
+        return (
+          contact.phone ||
+          contact.phoneNumber ||
+          contact.mobile
+        );
+
+      } catch (error) {
+
+        console.error(
+          "Trusted contacts error:",
+          error
+        );
+
+        return null;
+      }
+    }
+
+
+    /* =========================
+       VALIDATE COORDINATES
+    ========================== */
+
+    function validCoordinates(
+      latitude,
+      longitude
+    ) {
+
+      return (
+        Number.isFinite(latitude) &&
+        Number.isFinite(longitude) &&
+        latitude >= -90 &&
+        latitude <= 90 &&
+        longitude >= -180 &&
+        longitude <= 180
+      );
+    }
+
+
+    /* =========================
+       CREATE GOOGLE MAPS LINK
+    ========================== */
+
+    function createGoogleMapsLink(
+      latitude,
+      longitude
+    ) {
+
+      if (
+        !validCoordinates(
+          Number(latitude),
+          Number(longitude)
+        )
+      ) {
+        return "";
+      }
+
+      const lat =
+        Number(latitude).toFixed(7);
+
+      const lng =
+        Number(longitude).toFixed(7);
+
+      return (
+        "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(
+          lat + "," + lng
+        )
+      );
+    }
+
+
+    /* =========================
+       DISPLAY LOCATION ACCURACY
+    ========================== */
+
+    function displayLocationAccuracy(
+      accuracy
+    ) {
+
+      accuracyWarning.style.display =
+        "none";
+
+      accuracyGood.style.display =
+        "none";
+
+      if (
+        !Number.isFinite(
+          Number(accuracy)
+        ) ||
+        Number(accuracy) < 0
+      ) {
+
+        accuracyWarning.textContent =
+          "⚠️ Location accuracy is unavailable. " +
+          "Treat the location as approximate.";
+
+        accuracyWarning.style.display =
+          "block";
+
+        return;
+      }
+
+      const roundedAccuracy =
+        Math.round(Number(accuracy));
+
+      if (
+        Number(accuracy) <=
+        GOOD_ACCURACY_METERS
+      ) {
+
+        accuracyGood.textContent =
+          "✓ Device reports location accuracy of approximately " +
+          roundedAccuracy +
+          " meters. This is an estimate, not a guarantee.";
+
+        accuracyGood.style.display =
+          "block";
+
+      } else {
+
+        accuracyWarning.textContent =
+          "⚠️ Location may be inaccurate. " +
+          "Your device reports an estimated accuracy of approximately " +
+          roundedAccuracy +
+          " meters. The map pin may not show your exact building. " +
+          "SOS will continue using these coordinates.";
+
+        accuracyWarning.style.display =
+          "block";
+      }
+    }
+
+
+    /* =========================
+       CREATE WHATSAPP MESSAGE
+    ========================== */
+
+    function createWhatsAppMessage() {
+
+      const user =
+        getUserInfo();
+
+      const userName =
+        user.name ||
+        user.fullName ||
+        user.username ||
+        "SakhiShield user";
+
+      const mapsLink =
+        createGoogleMapsLink(
+          currentLatitude,
+          currentLongitude
+        );
+
+      let locationText = "";
+
+      if (mapsLink) {
+
+        let accuracyText =
+          "Not available";
+
+        if (
+          Number.isFinite(
+            Number(currentAccuracy)
+          )
+        ) {
+
+          accuracyText =
+            Math.round(
+              Number(currentAccuracy)
+            ) + " meters";
+        }
+
+        locationText =
+          "My current GPS coordinates:\n" +
+          currentLatitude +
+          ", " +
+          currentLongitude +
+          "\n\n" +
+          "Reported accuracy: approximately " +
+          accuracyText +
+          "\n\n" +
+          "Google Maps location:\n" +
+          mapsLink;
+
+      } else {
+
+        locationText =
+          "My GPS location is unavailable. " +
+          "Please contact me immediately.";
+      }
+
+      whatsappMessage =
+        "🚨 SAKHISHIELD EMERGENCY ALERT 🚨\n\n" +
+        "I need help. Please contact me immediately.\n\n" +
+        "Name: " +
+        userName +
+        "\n\n" +
+        locationText +
+        "\n\n" +
+        "Please help me as soon as possible.";
+    }
+
+
+    /* =========================
+       OPEN WHATSAPP
+    ========================== */
+
+    function openWhatsApp() {
+
+      if (!whatsappMessage) {
+
+        alert(
+          "Please activate SOS first."
+        );
+
+        return;
+      }
+
+      let whatsappURL = "";
+
+      if (trustedPhone) {
+
+        let phone =
+          String(trustedPhone)
+            .replace(/\D/g, "");
+
+        if (phone.length === 10) {
+          phone = "91" + phone;
+        }
+
+        if (phone.length < 10) {
+
+          alert(
+            "Trusted contact phone number is invalid."
+          );
+
+          return;
+        }
+
+        whatsappURL =
+          "https://wa.me/" +
+          phone +
+          "?text=" +
+          encodeURIComponent(
+            whatsappMessage
+          );
+
+      } else {
+
+        whatsappURL =
+          "https://wa.me/?text=" +
+          encodeURIComponent(
+            whatsappMessage
+          );
+      }
+
+      window.open(
+        whatsappURL,
+        "_blank"
+      );
+    }
+
+
+    /* =========================
+       GET CURRENT BROWSER LOCATION
+    ========================== */
+
+    function getCurrentLocation() {
+
+      return new Promise(
+        function(resolve, reject) {
+
+          if (!navigator.geolocation) {
+
+            reject(
+              new Error(
+                "Geolocation is not supported by this browser."
+              )
+            );
+
+            return;
+          }
+
+          navigator.geolocation.getCurrentPosition(
+
+            function(position) {
+
+              const latitude =
+                position.coords.latitude;
+
+              const longitude =
+                position.coords.longitude;
+
+              const accuracy =
+                position.coords.accuracy;
+
+              if (
+                !validCoordinates(
+                  latitude,
+                  longitude
+                )
+              ) {
+
+                reject(
+                  new Error(
+                    "Invalid GPS coordinates."
+                  )
+                );
+
+                return;
+              }
+
+              resolve({
+                latitude: latitude,
+                longitude: longitude,
+                accuracy: accuracy,
+                timestamp: position.timestamp
+              });
+            },
+
+            function(error) {
+
+              let errorMessage =
+                "Unable to get location.";
+
+              if (error.code === 1) {
+
+                errorMessage =
+                  "Location permission denied. " +
+                  "Allow location in browser settings.";
+
+              } else if (error.code === 2) {
+
+                errorMessage =
+                  "Device location is unavailable. " +
+                  "Check Windows location services.";
+
+              } else if (error.code === 3) {
+
+                errorMessage =
+                  "Location request timed out. " +
+                  "Try again.";
+              }
+
+              reject(
+                new Error(errorMessage)
+              );
+            },
+
+            {
+              enableHighAccuracy: true,
+              timeout: 20000,
+              maximumAge: 0
+            }
+          );
+        }
+      );
+    }
+
+
+    /* =========================
+       ACTIVATE SOS
+    ========================== */
+
+    async function activateSOS() {
+
+      if (
+        sosInProgress ||
+        cancelled
+      ) {
+        return;
+      }
+
+      sosInProgress = true;
+
+      cancelButton.style.display =
+        "none";
+
+      message.textContent =
+        "Getting your current location...";
+
+      currentLatitude = null;
+      currentLongitude = null;
+      currentAccuracy = null;
+      locationTimestamp = null;
+
+      try {
+
+        const position =
+          await getCurrentLocation();
+
+        if (cancelled) {
+          return;
+        }
+
+        currentLatitude =
+          position.latitude;
+
+        currentLongitude =
+          position.longitude;
+
+        currentAccuracy =
+          position.accuracy;
+
+        locationTimestamp =
+          position.timestamp;
+
+        locationStatus.textContent =
+          "Latitude: " +
+          currentLatitude +
+          " | Longitude: " +
+          currentLongitude +
+          " | Reported accuracy: approximately " +
+          Math.round(
+            currentAccuracy
+          ) +
+          " meters.";
+
+        displayLocationAccuracy(
+          currentAccuracy
+        );
+
+      } catch (error) {
+
+        console.error(
+          "GPS error:",
+          error
+        );
+
+        locationStatus.textContent =
+          "GPS unavailable: " +
+          error.message;
+
+        accuracyWarning.textContent =
+          "⚠️ GPS could not be obtained. " +
+          "The SOS incident will be submitted without GPS coordinates. " +
+          "Do not assume a location was shared.";
+
+        accuracyWarning.style.display =
+          "block";
+      }
+
+      if (cancelled) {
+        return;
+      }
+
+      message.textContent =
+        "Saving SOS incident...";
+
+      try {
+
+        /*
+          Send the captured coordinates
+          AND GPS accuracy to the backend.
+        */
+
+        const response =
+          await fetch(
+            API + "/api/sos",
+            {
+              method: "POST",
+
+              headers: {
+                "Content-Type":
+                  "application/json",
+
+                "Authorization":
+                  "Bearer " + token
+              },
+
+              body: JSON.stringify({
+
+                latitude:
+                  currentLatitude,
+
+                longitude:
+                  currentLongitude,
+
+                accuracy:
+                  currentAccuracy
+              })
+            }
+          );
+
+        let data = {};
+
+        try {
+
+          data =
+            await response.json();
+
+        } catch (error) {
+
+          data = {};
+        }
+
+        if (
+          response.status === 401
+        ) {
+
+          localStorage.removeItem(
+            "token"
+          );
+
+          localStorage.removeItem(
+            "user"
+          );
+
+          alert(
+            "Session expired. Please login again."
+          );
+
+          window.location.href =
+            "/index.html";
+
+          return;
+        }
+
+        if (!response.ok) {
+
+          throw new Error(
+            data.message ||
+            "SOS failed"
+          );
+        }
+
+        /*
+          Build WhatsApp message using
+          the same coordinates captured
+          for this SOS.
+        */
+
+        createWhatsAppMessage();
+
+        trustedPhone =
+          await getTrustedContact() || "";
+
+        if (
+          currentLatitude === null ||
+          currentLongitude === null
+        ) {
+
+          message.textContent =
+            "SOS incident created successfully, " +
+            "but GPS location could not be obtained. " +
+            "WhatsApp will not contain GPS coordinates.";
+
+        } else {
+
+          const incidentId =
+            data.incident &&
+            (
+              data.incident._id ||
+              data.incident.id
+            )
+              ? (
+                  data.incident._id ||
+                  data.incident.id
+                )
+              : (
+                  data._id ||
+                  "Created"
+                );
+
+          message.textContent =
+            "✅ SOS incident created successfully! " +
+            "Incident ID: " +
+            incidentId +
+            ". Status: Active. GPS location captured.";
+        }
+
+        message.textContent +=
+          " Press the green WhatsApp button below " +
+          "to share your emergency location.";
+
+        sosButton.textContent =
+          "SOS SENT";
+
+        whatsappButton.style.display =
+          "block";
+
+        /*
+          Refresh SOS history immediately
+          after a successful SOS.
+        */
+
+        loadSOSHistory();
+
+      } catch (error) {
+
+        console.error(
+          "SOS error:",
+          error
+        );
+
+        message.textContent =
+          "Unable to confirm SOS creation: " +
+          error.message +
+          ". Check your connection and incident history.";
+
+        sosButton.disabled = false;
+        sosButton.textContent = "SOS";
+
+      } finally {
+
+        sosInProgress = false;
+
+        cancelButton.style.display =
+          "none";
+      }
+    }
+
+
+    /* ==================================================
+       SOS HISTORY
+    ================================================== */
+
+    async function loadSOSHistory() {
+
+      if (!token) {
+        return;
+      }
+
+      historyContainer.innerHTML =
+        '<div class="history-loading">' +
+        'Loading SOS history...' +
+        '</div>';
+
+      refreshHistoryButton.disabled =
+        true;
+
+      try {
+
+        const response =
+          await fetch(
+            API + "/api/incidents",
+            {
+              method: "GET",
+
+              headers: {
+                "Content-Type":
+                  "application/json",
+
+                "Authorization":
+                  "Bearer " + token
+              }
+            }
+          );
+
+        let data = {};
+
+        try {
+
+          data =
+            await response.json();
+
+        } catch (error) {
+
+          data = {};
+        }
+
+        if (
+          response.status === 401
+        ) {
+
+          localStorage.removeItem(
+            "token"
+          );
+
+          localStorage.removeItem(
+            "user"
+          );
+
+          alert(
+            "Session expired. Please login again."
+          );
+
+          window.location.href =
+            "/index.html";
+
+          return;
+        }
+
+        if (!response.ok) {
+
+          throw new Error(
+            data.message ||
+            "Unable to load SOS history."
+          );
+        }
+
+        /*
+          Backend may return:
+          { incidents: [...] }
+          or directly an array.
+        */
+
+        let incidents = [];
+
+        if (
+          Array.isArray(data)
+        ) {
+
+          incidents = data;
+
+        } else if (
+          Array.isArray(data.incidents)
+        ) {
+
+          incidents =
+            data.incidents;
+
+        } else if (
+          Array.isArray(data.data)
+        ) {
+
+          incidents =
+            data.data;
+        }
+
+        /*
+          Only SOS incidents are displayed
+          in this section.
+        */
+
+        const sosIncidents =
+          incidents.filter(
+            function(item) {
+
+              if (!item) {
+                return false;
+              }
+
+              return String(
+                item.type || ""
+              ).toLowerCase() === "sos";
+            }
+          );
+
+        /*
+          Newest SOS first.
+        */
+
+        sosIncidents.sort(
+          function(a, b) {
+
+            const dateA =
+              new Date(
+                a.createdAt ||
+                a.timestamp ||
+                a.date ||
+                0
+              ).getTime();
+
+            const dateB =
+              new Date(
+                b.createdAt ||
+                b.timestamp ||
+                b.date ||
+                0
+              ).getTime();
+
+            return dateB - dateA;
+          }
+        );
+
+        if (
+          sosIncidents.length === 0
+        ) {
+
+          historyContainer.innerHTML =
+            '<div class="history-empty">' +
+            '📭 No SOS history found.' +
+            '<br><br>' +
+            'Your SOS incidents will appear here ' +
+            'after you activate SOS.' +
+            '</div>';
+
+          return;
+        }
+
+        let html = "";
+
+        sosIncidents.forEach(
+          function(incident, index) {
+
+            const status =
+              String(
+                incident.status ||
+                "Unknown"
+              );
+
+            const statusLower =
+              status.toLowerCase();
+
+            let statusClass =
+              "status-other";
+
+            if (
+              statusLower === "active"
+            ) {
+
+              statusClass =
+                "status-active";
+
+            } else if (
+              statusLower === "closed" ||
+              statusLower === "resolved"
+            ) {
+
+              statusClass =
+                "status-closed";
+            }
+
+            const dateValue =
+              incident.createdAt ||
+              incident.timestamp ||
+              incident.date;
+
+            let dateText =
+              "Date not available";
+
+            if (dateValue) {
+
+              const parsedDate =
+                new Date(dateValue);
+
+              if (
+                !Number.isNaN(
+                  parsedDate.getTime()
+                )
+              ) {
+
+                dateText =
+                  parsedDate.toLocaleString();
+              }
+            }
+
+            const latitude =
+              Number(incident.latitude);
+
+            const longitude =
+              Number(incident.longitude);
+
+            const hasLocation =
+              validCoordinates(
+                latitude,
+                longitude
+              );
+
+            const accuracy =
+              Number(incident.accuracy);
+
+            let accuracyText =
+              "Not available";
+
+            if (
+              Number.isFinite(
+                accuracy
+              ) &&
+              accuracy >= 0
+            ) {
+
+              accuracyText =
+                "Approximately " +
+                Math.round(accuracy) +
+                " meters";
+            }
+
+            let mapButton = "";
+
+            if (hasLocation) {
+
+              const mapLink =
+                createGoogleMapsLink(
+                  latitude,
+                  longitude
+                );
+
+              mapButton =
+                '<a class="map-button" ' +
+                'href="' +
+                mapLink +
+                '" target="_blank" ' +
+                'rel="noopener noreferrer">' +
+                '📍 Open Location in Google Maps' +
+                '</a>';
+            }
+
+            const incidentId =
+              incident._id ||
+              incident.id ||
+              "Not available";
+
+            html +=
+              '<div class="sos-history-item">' +
+
+                '<div class="history-top">' +
+
+                  '<div class="history-number">' +
+                    '🚨 SOS #' +
+                    (index + 1) +
+                  '</div>' +
+
+                  '<span class="status-badge ' +
+                  statusClass +
+                  '">' +
+                    escapeHTML(status) +
+                  '</span>' +
+
+                '</div>' +
+
+                '<div class="history-detail">' +
+                  '<span class="history-label">' +
+                  '📅 Date & Time: ' +
+                  '</span>' +
+                  escapeHTML(dateText) +
+                '</div>' +
+
+                '<div class="history-detail">' +
+                  '<span class="history-label">' +
+                  '🆔 Incident ID: ' +
+                  '</span>' +
+                  escapeHTML(
+                    String(incidentId)
+                  ) +
+                '</div>';
+
+            if (hasLocation) {
+
+              html +=
+                '<div class="history-detail">' +
+                  '<span class="history-label">' +
+                  '📍 Latitude: ' +
+                  '</span>' +
+                  latitude.toFixed(7) +
+                '</div>' +
+
+                '<div class="history-detail">' +
+                  '<span class="history-label">' +
+                  '📍 Longitude: ' +
+                  '</span>' +
+                  longitude.toFixed(7) +
+                '</div>' +
+
+                '<div class="history-detail">' +
+                  '<span class="history-label">' +
+                  '🎯 GPS Accuracy: ' +
+                  '</span>' +
+                  escapeHTML(
+                    accuracyText
+                  ) +
+                '</div>' +
+
+                mapButton;
+
+            } else {
+
+              html +=
+                '<div class="history-detail no-location">' +
+                  '📍 GPS location was not available for this SOS.' +
+                '</div>';
+            }
+
+            html +=
+              '</div>';
+          }
+        );
+
+        historyContainer.innerHTML =
+          html;
+
+      } catch (error) {
+
+        console.error(
+          "SOS history error:",
+          error
+        );
+
+        historyContainer.innerHTML =
+          '<div class="history-error">' +
+          '❌ Unable to load SOS history.<br><br>' +
+          escapeHTML(
+            error.message ||
+            "Unknown error"
+          ) +
+          '</div>';
+
+      } finally {
+
+        refreshHistoryButton.disabled =
+          false;
+      }
+    }
+
+
+    /* =========================
+       SAFE HTML DISPLAY
+    ========================== */
+
+    function escapeHTML(value) {
+
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+
+    /* =========================
+       LOAD SOS HISTORY
+       WHEN PAGE OPENS
+    ========================== */
+
+    if (token) {
+      loadSOSHistory();
+    }
+
+  </script>
+
+</body>
+</html>

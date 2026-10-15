@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SakhiShield - Safety Dashboard</title>
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #ffeef3;
+            color: #333;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        h1 {
+            text-align: center;
+            color: #d6336c;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            color: #d6336c;
+            margin-top: 0;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+        }
+
+        /* ===============================
+           BUTTONS
+        =============================== */
+
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 18px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .start-btn {
+            background: #d6336c;
+            color: white;
+        }
+
+        .stop-btn {
+            background: #555;
+            color: white;
+        }
+
+        .refresh-btn {
+            background: #6f42c1;
+            color: white;
+        }
+
+        .add-btn {
+            background: #198754;
+            color: white;
+            width: 100%;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        /* ===============================
+           LIVE LOCATION
+        =============================== */
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .location-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .info {
+            background: #fff5f8;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .info-title {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .value {
+            color: #c2185b;
+            font-weight: bold;
+            font-size: 16px;
+            word-break: break-word;
+        }
+
+        #status {
+            text-align: center;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .waiting {
+            color: #777;
+        }
+
+        #map {
+            width: 100%;
+            height: 420px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        /* ===============================
+           HISTORY
+        =============================== */
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .count-badge {
+            background: #ffe0ea;
+            color: #c2185b;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .history-item {
+            background: #fff7f9;
+            border-left: 5px solid #d6336c;
+            padding: 15px;
+            margin-top: 12px;
+            border-radius: 10px;
+        }
+
+        .history-item p {
+            margin: 7px 0;
+        }
+
+        /* ===============================
+           TRUSTED CONTACTS
+        =============================== */
+
+        .contact-form {
+            background: #fff7f9;
+            padding: 18px;
+            border-radius: 15px;
+            margin-top: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: #d6336c;
+        }
+
+        .contact-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            background: #fff7f9;
+            padding: 15px;
+            margin-top: 12px;
+            border-radius: 12px;
+            border-left: 5px solid #198754;
+        }
+
+        .contact-info {
+            flex: 1;
+        }
+
+        .contact-name {
+            font-weight: bold;
+            color: #c2185b;
+            font-size: 17px;
+        }
+
+        .contact-detail {
+            margin-top: 5px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+
+        .message {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .message.success-message {
+            color: green;
+        }
+
+        .message.error-message {
+            color: red;
+        }
+
+        /* ===============================
+           RESPONSIVE
+        =============================== */
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .location-box {
+                grid-template-columns: 1fr;
+            }
+
+            .button-row {
+                flex-direction: column;
+            }
+
+            .button-row button {
+                width: 100%;
+            }
+
+            #map {
+                height: 350px;
+            }
+
+            .contact-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .delete-btn {
+                width: 100%;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <!-- ===============================
+         HEADER
+    =============================== -->
+
+    <div class="card">
+
+        <h1>🛡️ SakhiShield</h1>
+
+        <p class="subtitle">
+            Girls Safety & Real-Time Location System
+        </p>
+
+    </div>
+
+
+    <!-- ===============================
+         LIVE LOCATION
+    =============================== -->
+
+    <div class="card">
+
+        <h2>📍 Live Location</h2>
+
+        <p>
+            Start GPS tracking to see your current
+            location on the map.
+        </p>
+
+        <div class="button-row">
+
+            <button
+                class="start-btn"
+                onclick="startLocation()">
+
+                📍 Start Live Location
+
+            </button>
+
+            <button
+                class="stop-btn"
+                onclick="stopLocation()">
+
+                ⛔ Stop Location
+
+            </button>
+
+        </div>
+
+
+        <div class="location-box">
+
+            <div class="info">
+
+                <div class="info-title">
+                    Latitude
+                </div>
+
+                <div
+                    id="latitude"
+                    class="value">
+
+                    Waiting...
+
+                </div>
+
+            </div>
+
+
+            <div class="info">
+
+                <div class="info-title">
+                    Longitude
+                </div>
+
+                <div
+                    id="longitude"
+                    class="value">
+
+                    Waiting...
+
+                </div>
+
+            </div>
+
+
+            <div class="info">
+
+                <div class="info-title">
+                    GPS Accuracy
+                </div>
+
+                <div
+                    id="accuracy"
+                    class="value">
+
+                    Waiting...
+
+                </div>
+
+            </div>
+
+
+            <div class="info">
+
+                <div class="info-title">
+                    Last Updated
+                </div>
+
+                <div
+                    id="updated"
+                    class="value">
+
+                    Waiting...
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <p
+            id="status"
+            class="waiting">
+
+            Location not started
+
+        </p>
+
+
+        <div id="map"></div>
+
+    </div>
+
+
+    <!-- ===============================
+         LOCATION HISTORY
+    =============================== -->
+
+    <div class="card">
+
+        <div class="section-header">
+
+            <h2>
+                📋 Location History
+            </h2>
+
+            <span
+                id="historyCount"
+                class="count-badge">
+
+                0 locations
+
+            </span>
+
+        </div>
+
+
+        <button
+            class="refresh-btn"
+            onclick="loadLocationHistory()">
+
+            🔄 Refresh History
+
+        </button>
+
+
+        <div id="historyList">
+
+            <div class="empty">
+                Loading history...
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ===============================
+         TRUSTED CONTACTS
+    =============================== -->
+
+    <div class="card">
+
+        <div class="section-header">
+
+            <h2>
+                👥 Trusted Contacts
+            </h2>
+
+            <span
+                id="contactCount"
+                class="count-badge">
+
+                0 contacts
+
+            </span>
+
+        </div>
+
+
+        <p>
+            Add people you trust for emergency situations.
+        </p>
+
+
+        <!-- ADD CONTACT FORM -->
+
+        <div class="contact-form">
+
+            <h3>
+                ➕ Add Trusted Contact
+            </h3>
+
+
+            <div class="input-group">
+
+                <label for="contactName">
+                    Name
+                </label>
+
+                <input
+                    type="text"
+                    id="contactName"
+                    placeholder="Enter contact name"
+                >
+
+            </div>
+
+
+            <div class="input-group">
+
+                <label for="contactPhone">
+                    Phone Number
+                </label>
+
+                <input
+                    type="tel"
+                    id="contactPhone"
+                    placeholder="Enter phone number"
+                >
+
+            </div>
+
+
+            <div class="input-group">
+
+                <label for="contactRelation">
+                    Relation
+                </label>
+
+                <select id="contactRelation">
+
+                    <option value="Mother">
+                        Mother
+                    </option>
+
+                    <option value="Father">
+                        Father
+                    </option>
+
+                    <option value="Brother">
+                        Brother
+                    </option>
+
+                    <option value="Sister">
+                        Sister
+                    </option>
+
+                    <option value="Friend">
+                        Friend
+                    </option>
+
+                    <option value="Guardian">
+                        Guardian
+                    </option>
+
+                    <option value="Other">
+                        Other
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <button
+                class="add-btn"
+                onclick="addTrustedContact()">
+
+                ➕ Add Trusted Contact
+
+            </button>
+
+
+            <div
+                id="contactMessage"
+                class="message">
+
+            </div>
+
+        </div>
+
+
+        <!-- CONTACT LIST -->
+
+        <div id="contactList">
+
+            <div class="empty">
+                Loading trusted contacts...
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Leaflet JS -->
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+<!-- Socket.IO -->
+
+<script
+    src="/socket.io/socket.io.js">
+</script>
+
+
+<script>
+
+    // ==================================================
+    // SOCKET.IO
+    // ==================================================
+
+    const socket = io();
+
+
+    // ==================================================
+    // TEMPORARY USER ID
+    // ==================================================
+
+    const userId =
+        "68a123456789abcdef123456";
+
+
+    // ==================================================
+    // GPS VARIABLES
+    // ==================================================
+
+    let map = null;
+
+    let locationMarker = null;
+
+    let accuracyCircle = null;
+
+    let watchId = null;
+
+    let locationStarted = false;
+
+
+    // ==================================================
+    // INITIALIZE MAP
+    // ==================================================
+
+    function initializeMap(
+        latitude,
+        longitude,
+        accuracy
+    ) {
+
+        if (map !== null) {
+            return;
+        }
+
+        map = L.map("map").setView(
+            [latitude, longitude],
+            16
+        );
+
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 19,
+
+                attribution:
+                    "&copy; OpenStreetMap contributors"
+            }
+        ).addTo(map);
+
+
+        locationMarker =
+            L.marker([
+                latitude,
+                longitude
+            ]).addTo(map);
+
+
+        locationMarker
+            .bindPopup("📍 You are here")
+            .openPopup();
+
+
+        accuracyCircle =
+            L.circle(
+                [latitude, longitude],
+                {
+                    radius: accuracy
+                }
+            ).addTo(map);
+
+    }
+
+
+    // ==================================================
+    // UPDATE MAP
+    // ==================================================
+
+    function updateMap(
+        latitude,
+        longitude,
+        accuracy
+    ) {
+
+        if (map === null) {
+
+            initializeMap(
+                latitude,
+                longitude,
+                accuracy
+            );
+
+            return;
+        }
+
+
+        locationMarker.setLatLng([
+            latitude,
+            longitude
+        ]);
+
+
+        accuracyCircle.setLatLng([
+            latitude,
+            longitude
+        ]);
+
+
+        accuracyCircle.setRadius(
+            accuracy
+        );
+
+
+        map.setView(
+            [latitude, longitude],
+            16
+        );
+
+    }
+
+
+    // ==================================================
+    // START GPS
+    // ==================================================
+
+    function startLocation() {
+
+        if (!navigator.geolocation) {
+
+            showError(
+                "❌ GPS is not supported by this browser."
+            );
+
+            return;
+        }
+
+
+        if (locationStarted) {
+
+            document.getElementById(
+                "status"
+            ).innerText =
+                "🟢 Live location is already active.";
+
+            return;
+        }
+
+
+        locationStarted = true;
+
+
+        document.getElementById(
+            "status"
+        ).innerText =
+            "📡 Getting your GPS location...";
+
+
+        document.getElementById(
+            "status"
+        ).className =
+            "waiting";
+
+
+        socket.emit(
+            "joinLocationRoom",
+            userId
+        );
+
+
+        watchId =
+            navigator.geolocation.watchPosition(
+
+                function(position) {
+
+                    const latitude =
+                        position.coords.latitude;
+
+                    const longitude =
+                        position.coords.longitude;
+
+                    const accuracy =
+                        position.coords.accuracy;
+
+
+                    document.getElementById(
+                        "latitude"
+                    ).innerText =
+                        latitude.toFixed(6);
+
+
+                    document.getElementById(
+                        "longitude"
+                    ).innerText =
+                        longitude.toFixed(6);
+
+
+                    document.getElementById(
+                        "accuracy"
+                    ).innerText =
+                        Math.round(accuracy)
+                        + " meters";
+
+
+                    document.getElementById(
+                        "updated"
+                    ).innerText =
+                        new Date()
+                        .toLocaleString();
+
+
+                    updateMap(
+                        latitude,
+                        longitude,
+                        accuracy
+                    );
+
+
+                    document.getElementById(
+                        "status"
+                    ).innerText =
+                        "🟢 Live location is active";
+
+
+                    document.getElementById(
+                        "status"
+                    ).className =
+                        "success";
+
+
+                    socket.emit(
+                        "sendLocation",
+                        {
+                            userId,
+                            latitude,
+                            longitude,
+                            accuracy
+                        }
+                    );
+
+
+                    console.log(
+                        "Location sent:",
+                        latitude,
+                        longitude
+                    );
+
+                },
+
+
+                function(error) {
+
+                    console.error(
+                        "GPS Error:",
+                        error
+                    );
+
+
+                    if (error.code === 1) {
+
+                        showError(
+                            "❌ Location permission denied."
+                        );
+
+                    } else if (error.code === 2) {
+
+                        showError(
+                            "❌ Location unavailable."
+                        );
+
+                    } else if (error.code === 3) {
+
+                        showError(
+                            "❌ Location request timed out."
+                        );
+
+                    } else {
+
+                        showError(
+                            "❌ Unable to get location."
+                        );
+
+                    }
+
+                },
+
+
+                {
+                    enableHighAccuracy: true,
+                    maximumAge: 5000,
+                    timeout: 10000
+                }
+
+            );
+
+    }
+
+
+    // ==================================================
+    // STOP GPS
+    // ==================================================
+
+    function stopLocation() {
+
+        if (watchId !== null) {
+
+            navigator.geolocation.clearWatch(
+                watchId
+            );
+
+            watchId = null;
+        }
+
+
+        locationStarted = false;
+
+
+        document.getElementById(
+            "status"
+        ).innerText =
+            "⛔ Live location stopped";
+
+
+        document.getElementById(
+            "status"
+        ).className =
+            "waiting";
+
+    }
+
+
+    // ==================================================
+    // GPS ERROR
+    // ==================================================
+
+    function showError(message) {
+
+        document.getElementById(
+            "status"
+        ).innerText =
+            message;
+
+
+        document.getElementById(
+            "status"
+        ).className =
+            "error";
+
+    }
+
+
+    // ==================================================
+    // LOCATION HISTORY
+    // ==================================================
+
+    async function loadLocationHistory() {
+
+        const historyList =
+            document.getElementById(
+                "historyList"
+            );
+
+        const historyCount =
+            document.getElementById(
+                "historyCount"
+            );
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/location/history/${userId}`
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok ||
+                !data.success) {
+
+                throw new Error(
+                    data.message ||
+                    "Failed to load history"
+                );
+
+            }
+
+
+            historyCount.innerText =
+                `${data.count} locations`;
+
+
+            if (
+                !data.locations ||
+                data.locations.length === 0
+            ) {
+
+                historyList.innerHTML =
+                    `
+                    <div class="empty">
+                        📭 No location history found.
+                    </div>
+                    `;
+
+                return;
+            }
+
+
+            historyList.innerHTML = "";
+
+
+            data.locations.forEach(
+                function(location, index) {
+
+                    const date =
+                        new Date(
+                            location.timestamp
+                        );
+
+
+                    const item =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    item.className =
+                        "history-item";
+
+
+                    item.innerHTML =
+                        `
+                        <p>
+                            <strong>
+                                📍 Location #${index + 1}
+                            </strong>
+                        </p>
+
+                        <p>
+                            Latitude:
+                            <strong>
+                                ${Number(location.latitude).toFixed(6)}
+                            </strong>
+                        </p>
+
+                        <p>
+                            Longitude:
+                            <strong>
+                                ${Number(location.longitude).toFixed(6)}
+                            </strong>
+                        </p>
+
+                        <p>
+                            Accuracy:
+                            <strong>
+                                ${
+                                    location.accuracy !== null
+                                    ? Math.round(location.accuracy) + " meters"
+                                    : "Unknown"
+                                }
+                            </strong>
+                        </p>
+
+                        <p>
+                            🕐
+                            ${date.toLocaleString()}
+                        </p>
+                        `;
+
+
+                    historyList.appendChild(
+                        item
+                    );
+
+                }
+            );
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "History error:",
+                error
+            );
+
+
+            historyList.innerHTML =
+                `
+                <div class="empty">
+                    ❌ Failed to load location history.
+                </div>
+                `;
+
+        }
+
+    }
+
+
+    // ==================================================
+    // ADD TRUSTED CONTACT
+    // ==================================================
+
+    async function addTrustedContact() {
+
+        const name =
+            document.getElementById(
+                "contactName"
+            ).value.trim();
+
+
+        const phone =
+            document.getElementById(
+                "contactPhone"
+            ).value.trim();
+
+
+        const relation =
+            document.getElementById(
+                "contactRelation"
+            ).value;
+
+
+        const message =
+            document.getElementById(
+                "contactMessage"
+            );
+
+
+        // Validation
+
+        if (!name) {
+
+            showContactMessage(
+                "❌ Please enter contact name.",
+                false
+            );
+
+            return;
+        }
+
+
+        if (!phone) {
+
+            showContactMessage(
+                "❌ Please enter phone number.",
+                false
+            );
+
+            return;
+        }
+
+
+        // Basic phone validation
+
+        const phonePattern =
+            /^[0-9+\-\s()]{7,20}$/;
+
+
+        if (!phonePattern.test(phone)) {
+
+            showContactMessage(
+                "❌ Please enter a valid phone number.",
+                false
+            );
+
+            return;
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/contacts",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            userId:
+                                userId,
+
+                            name:
+                                name,
+
+                            phone:
+                                phone,
+
+                            relation:
+                                relation
+
+                        })
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok ||
+                !data.success) {
+
+                throw new Error(
+                    data.message ||
+                    "Failed to add contact"
+                );
+
+            }
+
+
+            showContactMessage(
+                "✅ Trusted contact added successfully!",
+                true
+            );
+
+
+            // Clear form
+
+            document.getElementById(
+                "contactName"
+            ).value = "";
+
+
+            document.getElementById(
+                "contactPhone"
+            ).value = "";
+
+
+            document.getElementById(
+                "contactRelation"
+            ).value = "Mother";
+
+
+            // Reload contacts
+
+            loadTrustedContacts();
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Add contact error:",
+                error
+            );
+
+
+            showContactMessage(
+                "❌ " + error.message,
+                false
+            );
+
+        }
+
+    }
+
+
+    // ==================================================
+    // LOAD TRUSTED CONTACTS
+    // ==================================================
+
+    async function loadTrustedContacts() {
+
+        const contactList =
+            document.getElementById(
+                "contactList"
+            );
+
+
+        const contactCount =
+            document.getElementById(
+                "contactCount"
+            );
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/contacts/${userId}`
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok ||
+                !data.success) {
+
+                throw new Error(
+                    data.message ||
+                    "Failed to load contacts"
+                );
+
+            }
+
+
+            contactCount.innerText =
+                `${data.count} contacts`;
+
+
+            if (
+                !data.contacts ||
+                data.contacts.length === 0
+            ) {
+
+                contactList.innerHTML =
+                    `
+                    <div class="empty">
+                        👥 No trusted contacts added yet.
+                    </div>
+                    `;
+
+                return;
+            }
+
+
+            contactList.innerHTML = "";
+
+
+            data.contacts.forEach(
+                function(contact) {
+
+                    const item =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    item.className =
+                        "contact-item";
+
+
+                    item.innerHTML =
+                        `
+                        <div class="contact-info">
+
+                            <div class="contact-name">
+                                👤 ${escapeHtml(contact.name)}
+                            </div>
+
+                            <div class="contact-detail">
+                                📞 ${escapeHtml(contact.phone)}
+                            </div>
+
+                            <div class="contact-detail">
+                                🤝 ${escapeHtml(contact.relation)}
+                            </div>
+
+                        </div>
+
+                        <button
+                            class="delete-btn"
+                            onclick="deleteTrustedContact('${contact._id}')">
+
+                            🗑️ Delete
+
+                        </button>
+                        `;
+
+
+                    contactList.appendChild(
+                        item
+                    );
+
+                }
+            );
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Get contacts error:",
+                error
+            );
+
+
+            contactList.innerHTML =
+                `
+                <div class="empty">
+                    ❌ Failed to load trusted contacts.
+                </div>
+                `;
+
+        }
+
+    }
+
+
+    // ==================================================
+    // DELETE TRUSTED CONTACT
+    // ==================================================
+
+    async function deleteTrustedContact(
+        contactId
+    ) {
+
+        const confirmed =
+            confirm(
+                "Are you sure you want to delete this trusted contact?"
+            );
+
+
+        if (!confirmed) {
+            return;
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/contacts/${contactId}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok ||
+                !data.success) {
+
+                throw new Error(
+                    data.message ||
+                    "Failed to delete contact"
+                );
+
+            }
+
+
+            showContactMessage(
+                "✅ Trusted contact deleted.",
+                true
+            );
+
+
+            loadTrustedContacts();
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Delete contact error:",
+                error
+            );
+
+
+            showContactMessage(
+                "❌ " + error.message,
+                false
+            );
+
+        }
+
+    }
+
+
+    // ==================================================
+    // CONTACT MESSAGE
+    // ==================================================
+
+    function showContactMessage(
+        text,
+        success
+    ) {
+
+        const message =
+            document.getElementById(
+                "contactMessage"
+            );
+
+
+        message.innerText =
+            text;
+
+
+        message.className =
+            success
+            ? "message success-message"
+            : "message error-message";
+
+
+        setTimeout(
+            function() {
+
+                message.innerText = "";
+
+            },
+            3000
+        );
+
+    }
+
+
+    // ==================================================
+    // HTML ESCAPE
+    // ==================================================
+
+    function escapeHtml(value) {
+
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+
+    }
+
+
+    // ==================================================
+    // SOCKET EVENTS
+    // ==================================================
+
+    socket.on(
+        "connect",
+        function() {
+
+            console.log(
+                "Socket.IO connected:",
+                socket.id
+            );
+
+        }
+    );
+
+
+    socket.on(
+        "locationUpdate",
+        function(data) {
+
+            console.log(
+                "Live location received:",
+                data
+            );
+
+        }
+    );
+
+
+    socket.on(
+        "disconnect",
+        function() {
+
+            console.log(
+                "Socket.IO disconnected"
+            );
+
+        }
+    );
+
+
+    // ==================================================
+    // PAGE LOAD
+    // ==================================================
+
+    window.addEventListener(
+        "load",
+        function() {
+
+            loadLocationHistory();
+
+            loadTrustedContacts();
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html> 

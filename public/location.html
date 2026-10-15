@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SakhiShield | Live Location</title>
+
+<!-- Leaflet Map -->
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#fff7fb;
+    color:#26384d;
+}
+
+/* ================= HEADER ================= */
+
+.header{
+    background:linear-gradient(100deg,#df1375,#923bb0);
+    color:white;
+    padding:20px 5%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 5px 20px rgba(80,20,80,.2);
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.logo-icon{
+    font-size:40px;
+}
+
+.logo h1{
+    margin:0;
+    font-size:28px;
+}
+
+.logo p{
+    margin:4px 0 0;
+    opacity:.9;
+}
+
+.logout{
+    border:0;
+    background:rgba(255,255,255,.2);
+    color:white;
+    padding:11px 20px;
+    border-radius:10px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* ================= NAV ================= */
+
+.nav{
+    background:white;
+    padding:12px 5%;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    box-shadow:0 2px 10px rgba(0,0,0,.06);
+}
+
+.nav a{
+    text-decoration:none;
+    color:#673a91;
+    font-weight:bold;
+    padding:9px 13px;
+    border-radius:10px;
+}
+
+.nav a:hover,
+.nav a.active{
+    background:#fce5f2;
+    color:#d5267c;
+}
+
+/* ================= MAIN ================= */
+
+.container{
+    width:92%;
+    max-width:1200px;
+    margin:35px auto;
+}
+
+.title h2{
+    margin:0;
+    font-size:36px;
+    color:#d5267c;
+}
+
+.title p{
+    color:#71849a;
+    font-size:17px;
+}
+
+/* ================= STATUS ================= */
+
+.status-card{
+    margin-top:25px;
+    background:white;
+    border-radius:20px;
+    padding:22px;
+    box-shadow:0 8px 25px rgba(100,30,100,.08);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+}
+
+.status-left{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.status-dot{
+    width:15px;
+    height:15px;
+    border-radius:50%;
+    background:#999;
+}
+
+.status-dot.active{
+    background:#18a558;
+    box-shadow:0 0 0 6px rgba(24,165,88,.12);
+}
+
+.status-text{
+    font-weight:bold;
+    font-size:18px;
+}
+
+.status-sub{
+    color:#71849a;
+    font-size:14px;
+    margin-top:4px;
+}
+
+/* ================= BUTTONS ================= */
+
+.buttons{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+button{
+    cursor:pointer;
+}
+
+.start-btn{
+    border:0;
+    background:#18a558;
+    color:white;
+    padding:13px 20px;
+    border-radius:11px;
+    font-weight:bold;
+    font-size:15px;
+}
+
+.stop-btn{
+    border:0;
+    background:#e63950;
+    color:white;
+    padding:13px 20px;
+    border-radius:11px;
+    font-weight:bold;
+    font-size:15px;
+}
+
+.refresh-btn{
+    border:1px solid #ddd;
+    background:white;
+    color:#673a91;
+    padding:13px 18px;
+    border-radius:11px;
+    font-weight:bold;
+}
+
+/* ================= GRID ================= */
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 360px;
+    gap:25px;
+    margin-top:25px;
+}
+
+/* ================= MAP ================= */
+
+.map-card{
+    background:white;
+    padding:18px;
+    border-radius:20px;
+    box-shadow:0 8px 25px rgba(100,30,100,.08);
+}
+
+.map-card h3{
+    margin:0 0 15px;
+    color:#673a91;
+}
+
+#map{
+    width:100%;
+    height:500px;
+    border-radius:15px;
+    overflow:hidden;
+}
+
+/* ================= INFO ================= */
+
+.info-card{
+    background:white;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 8px 25px rgba(100,30,100,.08);
+}
+
+.info-card h3{
+    margin-top:0;
+    color:#673a91;
+}
+
+.info-box{
+    padding:15px;
+    background:#faf7fc;
+    border-radius:12px;
+    margin-bottom:12px;
+}
+
+.info-label{
+    font-size:12px;
+    color:#71849a;
+    margin-bottom:5px;
+}
+
+.info-value{
+    font-weight:bold;
+    word-break:break-word;
+}
+
+.coordinates{
+    color:#d5267c;
+}
+
+.accuracy{
+    color:#673a91;
+}
+
+/* ================= HISTORY ================= */
+
+.history-card{
+    background:white;
+    margin-top:25px;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 8px 25px rgba(100,30,100,.08);
+}
+
+.history-card h3{
+    margin-top:0;
+    color:#673a91;
+}
+
+.history-item{
+    border:1px solid #eee;
+    border-radius:13px;
+    padding:14px;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+}
+
+.history-location{
+    font-weight:bold;
+    color:#26384d;
+}
+
+.history-time{
+    color:#71849a;
+    font-size:13px;
+    margin-top:4px;
+}
+
+.history-accuracy{
+    color:#673a91;
+    font-size:13px;
+}
+
+.empty{
+    text-align:center;
+    padding:30px;
+    color:#71849a;
+}
+
+.loading{
+    text-align:center;
+    padding:25px;
+    color:#71849a;
+}
+
+/* ================= FOOTER ================= */
+
+footer{
+    text-align:center;
+    color:#71849a;
+    padding:30px;
+}
+
+/* ================= MOBILE ================= */
+
+@media(max-width:900px){
+
+    .grid{
+        grid-template-columns:1fr;
+    }
+
+    #map{
+        height:400px;
+    }
+
+}
+
+@media(max-width:600px){
+
+    .header{
+        padding:16px;
+    }
+
+    .logo h1{
+        font-size:22px;
+    }
+
+    .logo p{
+        font-size:12px;
+    }
+
+    .logo-icon{
+        font-size:32px;
+    }
+
+    .nav{
+        padding:9px;
+    }
+
+    .nav a{
+        font-size:12px;
+        padding:8px 9px;
+    }
+
+    .container{
+        width:94%;
+        margin:25px auto;
+    }
+
+    .title h2{
+        font-size:29px;
+    }
+
+    .status-card{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .buttons{
+        width:100%;
+    }
+
+    .buttons button{
+        flex:1;
+    }
+
+    #map{
+        height:350px;
+    }
+
+    .history-item{
+        flex-direction:column;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+
+<header class="header">
+
+    <div class="logo">
+
+        <div class="logo-icon">
+            🛡️
+        </div>
+
+        <div>
+            <h1>SakhiShield</h1>
+            <p>Your Personal Safety Dashboard</p>
+        </div>
+
+    </div>
+
+    <button
+        class="logout"
+        onclick="logout()"
+    >
+        Logout
+    </button>
+
+</header>
+
+
+<!-- ================= NAVIGATION ================= -->
+
+<nav class="nav">
+
+    <a href="/dashboard.html">
+        🏠 Dashboard
+    </a>
+
+    <a href="/profile.html">
+        👤 Profile
+    </a>
+
+    <a href="/contacts.html">
+        👥 Trusted Contacts
+    </a>
+
+    <a
+        href="/location.html"
+        class="active"
+    >
+        📍 Live Location
+    </a>
+
+    <a href="/location-history.html">
+        🗺️ Location History
+    </a>
+
+    <a href="/sos.html">
+        🚨 SOS
+    </a>
+
+    <a href="/sos-history.html">
+        🚨 SOS History
+    </a>
+
+    <a href="/incidents.html">
+        📋 Incidents
+    </a>
+
+</nav>
+
+
+<!-- ================= MAIN ================= -->
+
+<main class="container">
+
+    <div class="title">
+
+        <h2>
+            📍 Live Location
+        </h2>
+
+        <p>
+            Track and save your current GPS location securely.
+        </p>
+
+    </div>
+
+
+    <!-- STATUS -->
+
+    <div class="status-card">
+
+        <div class="status-left">
+
+            <div
+                id="statusDot"
+                class="status-dot"
+            ></div>
+
+            <div>
+
+                <div
+                    id="statusText"
+                    class="status-text"
+                >
+                    Location Tracking Off
+                </div>
+
+                <div
+                    id="statusSub"
+                    class="status-sub"
+                >
+                    Start tracking to share your current location.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="buttons">
+
+            <button
+                id="startButton"
+                class="start-btn"
+                onclick="startTracking()"
+            >
+                ▶ Start Tracking
+            </button>
+
+            <button
+                id="stopButton"
+                class="stop-btn"
+                onclick="stopTracking()"
+                style="display:none;"
+            >
+                ■ Stop Tracking
+            </button>
+
+            <button
+                class="refresh-btn"
+                onclick="loadLatestLocation()"
+            >
+                🔄 Refresh
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- MAP + INFO -->
+
+    <div class="grid">
+
+        <!-- MAP -->
+
+        <section class="map-card">
+
+            <h3>
+                🗺️ Current Location
+            </h3>
+
+            <div id="map"></div>
+
+        </section>
+
+
+        <!-- LOCATION INFO -->
+
+        <section class="info-card">
+
+            <h3>
+                📌 Location Details
+            </h3>
+
+
+            <div class="info-box">
+
+                <div class="info-label">
+                    Latitude
+                </div>
+
+                <div
+                    id="latitude"
+                    class="info-value coordinates"
+                >
+                    —
+                </div>
+
+            </div>
+
+
+            <div class="info-box">
+
+                <div class="info-label">
+                    Longitude
+                </div>
+
+                <div
+                    id="longitude"
+                    class="info-value coordinates"
+                >
+                    —
+                </div>
+
+            </div>
+
+
+            <div class="info-box">
+
+                <div class="info-label">
+                    Accuracy
+                </div>
+
+                <div
+                    id="accuracy"
+                    class="info-value accuracy"
+                >
+                    —
+                </div>
+
+            </div>
+
+
+            <div class="info-box">
+
+                <div class="info-label">
+                    Last Updated
+                </div>
+
+                <div
+                    id="lastUpdated"
+                    class="info-value"
+                >
+                    —
+                </div>
+
+            </div>
+
+
+            <div class="info-box">
+
+                <div class="info-label">
+                    Database Status
+                </div>
+
+                <div
+                    id="databaseStatus"
+                    class="info-value"
+                >
+                    Checking...
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- HISTORY -->
+
+    <section class="history-card">
+
+        <h3>
+            🕒 Recent Location History
+        </h3>
+
+        <div id="history">
+
+            <div class="loading">
+                Loading location history...
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+    © 2026 SakhiShield • Your safety matters 💗
+</footer>
+
+
+<!-- ================= SCRIPTS ================= -->
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+
+/* ============================================================
+   CONFIG
+============================================================ */
+
+const API =
+    window.location.origin;
+
+const token =
+    localStorage.getItem("token");
+
+
+/* ============================================================
+   AUTH
+============================================================ */
+
+if(!token){
+
+    window.location.href =
+        "/index.html";
+
+}
+
+
+/* ============================================================
+   VARIABLES
+============================================================ */
+
+let map;
+
+let marker;
+
+let accuracyCircle;
+
+let watchId =
+    null;
+
+let tracking =
+    false;
+
+let socket;
+
+
+/* ============================================================
+   INITIALIZE MAP
+============================================================ */
+
+function initializeMap(){
+
+    map =
+        L.map("map")
+            .setView(
+                [20.5937,78.9629],
+                5
+            );
+
+
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom:19,
+            attribution:
+                "&copy; OpenStreetMap contributors"
+        }
+    ).addTo(map);
+
+}
+
+
+/* ============================================================
+   UPDATE MAP
+============================================================ */
+
+function updateMap(
+    latitude,
+    longitude,
+    accuracy
+){
+
+    if(!map){
+
+        return;
+    }
+
+
+    const position =
+        [
+            Number(latitude),
+            Number(longitude)
+        ];
+
+
+    if(!marker){
+
+        marker =
+            L.marker(position)
+                .addTo(map)
+                .bindPopup(
+                    "📍 Your current location"
+                );
+
+    }else{
+
+        marker.setLatLng(
+            position
+        );
+
+    }
+
+
+    if(
+        accuracy !== null &&
+        accuracy !== undefined &&
+        !isNaN(Number(accuracy))
+    ){
+
+        if(!accuracyCircle){
+
+            accuracyCircle =
+                L.circle(
+                    position,
+                    {
+                        radius:
+                            Number(accuracy)
+                    }
+                ).addTo(map);
+
+        }else{
+
+            accuracyCircle.setLatLng(
+                position
+            );
+
+            accuracyCircle.setRadius(
+                Number(accuracy)
+            );
+
+        }
+
+    }
+
+
+    map.setView(
+        position,
+        16
+    );
+
+
+    marker.openPopup();
+
+}
+
+
+/* ============================================================
+   DISPLAY LOCATION
+============================================================ */
+
+function displayLocation(
+    location
+){
+
+    if(!location){
+
+        return;
+    }
+
+
+    const latitude =
+        Number(location.latitude);
+
+    const longitude =
+        Number(location.longitude);
+
+
+    document.getElementById(
+        "latitude"
+    ).textContent =
+        latitude.toFixed(6);
+
+
+    document.getElementById(
+        "longitude"
+    ).textContent =
+        longitude.toFixed(6);
+
+
+    if(
+        location.accuracy !== null &&
+        location.accuracy !== undefined &&
+        !isNaN(Number(location.accuracy))
+    ){
+
+        document.getElementById(
+            "accuracy"
+        ).textContent =
+            `${Math.round(
+                Number(location.accuracy)
+            )} meters`;
+
+    }else{
+
+        document.getElementById(
+            "accuracy"
+        ).textContent =
+            "Not available";
+
+    }
+
+
+    const time =
+        location.timestamp ||
+        location.createdAt ||
+        location.time;
+
+
+    document.getElementById(
+        "lastUpdated"
+    ).textContent =
+        time
+            ? formatDate(time)
+            : "—";
+
+
+    document.getElementById(
+        "databaseStatus"
+    ).textContent =
+        "✅ Location received";
+
+
+    updateMap(
+        latitude,
+        longitude,
+        location.accuracy
+    );
+
+}
+
+
+/* ============================================================
+   FORMAT DATE
+============================================================ */
+
+function formatDate(
+    value
+){
+
+    try{
+
+        return new Date(value)
+            .toLocaleString(
+                "en-IN",
+                {
+                    dateStyle:"medium",
+                    timeStyle:"medium"
+                }
+            );
+
+    }catch(error){
+
+        return value;
+
+    }
+
+}
+
+
+/* ============================================================
+   START TRACKING
+============================================================ */
+
+function startTracking(){
+
+    if(tracking){
+
+        return;
+    }
+
+
+    if(!navigator.geolocation){
+
+        alert(
+            "Geolocation is not supported by this browser."
+        );
+
+        return;
+    }
+
+
+    tracking =
+        true;
+
+
+    document.getElementById(
+        "startButton"
+    ).style.display =
+        "none";
+
+
+    document.getElementById(
+        "stopButton"
+    ).style.display =
+        "block";
+
+
+    document.getElementById(
+        "statusDot"
+    ).classList.add(
+        "active"
+    );
+
+
+    document.getElementById(
+        "statusText"
+    ).textContent =
+        "Location Tracking Active";
+
+
+    document.getElementById(
+        "statusSub"
+    ).textContent =
+        "Getting your current GPS location...";
+
+
+    watchId =
+        navigator.geolocation.watchPosition(
+
+            handlePosition,
+
+            handleLocationError,
+
+            {
+                enableHighAccuracy:true,
+
+                maximumAge:5000,
+
+                timeout:20000
+            }
+
+        );
+
+}
+
+
+/* ============================================================
+   GPS POSITION
+============================================================ */
+
+async function handlePosition(
+    position
+){
+
+    const latitude =
+        position.coords.latitude;
+
+    const longitude =
+        position.coords.longitude;
+
+    const accuracy =
+        position.coords.accuracy;
+
+
+    const localLocation = {
+
+        latitude,
+
+        longitude,
+
+        accuracy,
+
+        timestamp:
+            new Date().toISOString()
+
+    };
+
+
+    displayLocation(
+        localLocation
+    );
+
+
+    document.getElementById(
+        "statusSub"
+    ).textContent =
+        "GPS location is being saved to MongoDB.";
+
+
+    /* ==========================================
+       SEND TO BACKEND
+    ========================================== */
+
+    try{
+
+        const response =
+            await fetch(
+                `${API}/api/location`,
+                {
+                    method:"POST",
+
+                    headers:{
+                        "Content-Type":
+                            "application/json",
+
+                        "Authorization":
+                            `Bearer ${token}`
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            latitude,
+
+                            longitude,
+
+                            accuracy
+
+                        })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if(response.status === 401){
+
+            logout();
+
+            return;
+        }
+
+
+        if(!response.ok){
+
+            throw new Error(
+                data.message ||
+                "Location save failed"
+            );
+
+        }
+
+
+        document.getElementById(
+            "databaseStatus"
+        ).textContent =
+            "✅ Saved in MongoDB";
+
+
+        document.getElementById(
+            "statusSub"
+        ).textContent =
+            "Location is being saved successfully.";
+
+
+        /* Reload history */
+
+        loadLocationHistory();
+
+
+    }catch(error){
+
+        console.error(
+            "Location save error:",
+            error
+        );
+
+
+        document.getElementById(
+            "databaseStatus"
+        ).textContent =
+            "⚠️ Save failed";
+
+    }
+
+
+    /* ==========================================
+       SOCKET.IO LIVE UPDATE
+    ========================================== */
+
+    if(socket){
+
+        socket.emit(
+            "sendLocation",
+            {
+
+                userId:
+                    getUserId(),
+
+                latitude,
+
+                longitude,
+
+                accuracy
+
+            }
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   LOCATION ERROR
+============================================================ */
+
+function handleLocationError(
+    error
+){
+
+    console.error(
+        "GPS error:",
+        error
+    );
+
+
+    let message =
+        "Unable to get location.";
+
+
+    if(error.code === 1){
+
+        message =
+            "Location permission denied. Please allow location access.";
+
+    }
+
+    if(error.code === 2){
+
+        message =
+            "Location unavailable.";
+
+    }
+
+    if(error.code === 3){
+
+        message =
+            "Location request timed out.";
+
+    }
+
+
+    document.getElementById(
+        "statusSub"
+    ).textContent =
+        message;
+
+
+    document.getElementById(
+        "databaseStatus"
+    ).textContent =
+        "⚠️ GPS Error";
+
+}
+
+
+/* ============================================================
+   STOP TRACKING
+============================================================ */
+
+function stopTracking(){
+
+    if(
+        watchId !== null
+    ){
+
+        navigator.geolocation.clearWatch(
+            watchId
+        );
+
+        watchId =
+            null;
+
+    }
+
+
+    tracking =
+        false;
+
+
+    document.getElementById(
+        "startButton"
+    ).style.display =
+        "block";
+
+
+    document.getElementById(
+        "stopButton"
+    ).style.display =
+        "none";
+
+
+    document.getElementById(
+        "statusDot"
+    ).classList.remove(
+        "active"
+    );
+
+
+    document.getElementById(
+        "statusText"
+    ).textContent =
+        "Location Tracking Off";
+
+
+    document.getElementById(
+        "statusSub"
+    ).textContent =
+        "Location tracking stopped.";
+
+}
+
+
+/* ============================================================
+   GET LATEST LOCATION
+============================================================ */
+
+async function loadLatestLocation(){
+
+    try{
+
+        const response =
+            await fetch(
+                `${API}/api/location/latest`,
+                {
+                    headers:{
+                        "Authorization":
+                            `Bearer ${token}`
+                    }
+                }
+            );
+
+
+        if(response.status === 401){
+
+            logout();
+
+            return;
+        }
+
+
+        const data =
+            await response.json();
+
+
+        if(!response.ok){
+
+            document.getElementById(
+                "databaseStatus"
+            ).textContent =
+                "No saved location";
+
+            return;
+
+        }
+
+
+        displayLocation(
+            data.location
+        );
+
+
+    }catch(error){
+
+        console.error(
+            "Latest location error:",
+            error
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   LOCATION HISTORY
+============================================================ */
+
+async function loadLocationHistory(){
+
+    const history =
+        document.getElementById(
+            "history"
+        );
+
+
+    try{
+
+        const response =
+            await fetch(
+                `${API}/api/location/history`,
+                {
+                    headers:{
+                        "Authorization":
+                            `Bearer ${token}`
+                    }
+                }
+            );
+
+
+        if(response.status === 401){
+
+            logout();
+
+            return;
+        }
+
+
+        const data =
+            await response.json();
+
+
+        if(!response.ok){
+
+            throw new Error(
+                data.message ||
+                "Unable to load history"
+            );
+
+        }
+
+
+        const locations =
+            data.locations || [];
+
+
+        if(locations.length === 0){
+
+            history.innerHTML = `
+
+                <div class="empty">
+
+                    📍 No location history found.
+
+                    <br><br>
+
+                    Start location tracking
+                    to create history.
+
+                </div>
+
+            `;
+
+            return;
+        }
+
+
+        history.innerHTML =
+            locations
+                .map(
+                    location =>
+                        createHistoryItem(
+                            location
+                        )
+                )
+                .join("");
+
+
+    }catch(error){
+
+        console.error(
+            "History error:",
+            error
+        );
+
+
+        history.innerHTML = `
+
+            <div class="empty">
+
+                ⚠️ Unable to load
+                location history.
+
+                <br><br>
+
+                ${escapeHTML(
+                    error.message
+                )}
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+/* ============================================================
+   HISTORY ITEM
+============================================================ */
+
+function createHistoryItem(
+    location
+){
+
+    const latitude =
+        Number(location.latitude)
+            .toFixed(6);
+
+    const longitude =
+        Number(location.longitude)
+            .toFixed(6);
+
+
+    const time =
+        location.timestamp ||
+        location.createdAt;
+
+
+    const accuracy =
+        location.accuracy;
+
+
+    return `
+
+        <div class="history-item">
+
+            <div>
+
+                <div class="history-location">
+
+                    📍 ${latitude},
+                    ${longitude}
+
+                </div>
+
+                <div class="history-time">
+
+                    🕒 ${
+                        time
+                            ? formatDate(time)
+                            : "Unknown time"
+                    }
+
+                </div>
+
+            </div>
+
+            <div class="history-accuracy">
+
+                ${
+                    accuracy !== null &&
+                    accuracy !== undefined
+                        ? `Accuracy:
+                           ${Math.round(
+                               Number(accuracy)
+                           )} m`
+                        : "Accuracy unavailable"
+                }
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+/* ============================================================
+   USER ID
+============================================================ */
+
+function getUserId(){
+
+    const user =
+        localStorage.getItem(
+            "user"
+        );
+
+
+    if(user){
+
+        try{
+
+            const parsed =
+                JSON.parse(user);
+
+            return (
+                parsed.id ||
+                parsed._id ||
+                ""
+            );
+
+        }catch(error){
+
+        }
+
+    }
+
+
+    return (
+        localStorage.getItem(
+            "userId"
+        ) ||
+        ""
+    );
+
+}
+
+
+/* ============================================================
+   SOCKET.IO
+============================================================ */
+
+function initializeSocket(){
+
+    try{
+
+        socket =
+            io(API);
+
+
+        socket.on(
+            "connect",
+            () => {
+
+                console.log(
+                    "Socket connected:",
+                    socket.id
+                );
+
+
+                const userId =
+                    getUserId();
+
+
+                if(userId){
+
+                    socket.emit(
+                        "joinLocationRoom",
+                        userId
+                    );
+
+                }
+
+            }
+        );
+
+
+        socket.on(
+            "locationUpdate",
+            (data) => {
+
+                console.log(
+                    "Live location update:",
+                    data
+                );
+
+
+                if(
+                    data &&
+                    data.userId ===
+                    getUserId()
+                ){
+
+                    displayLocation(
+                        data
+                    );
+
+                }
+
+            }
+        );
+
+
+        socket.on(
+            "disconnect",
+            () => {
+
+                console.log(
+                    "Socket disconnected"
+                );
+
+            }
+        );
+
+
+    }catch(error){
+
+        console.error(
+            "Socket initialization error:",
+            error
+        );
+
+    }
+
+}
+
+
+/* ============================================================
+   HTML ESCAPE
+============================================================ */
+
+function escapeHTML(
+    value
+){
+
+    return String(value)
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+}
+
+
+/* ============================================================
+   LOGOUT
+============================================================ */
+
+function logout(){
+
+    stopTracking();
+
+
+    localStorage.removeItem(
+        "token"
+    );
+
+    localStorage.removeItem(
+        "user"
+    );
+
+    localStorage.removeItem(
+        "userId"
+    );
+
+    localStorage.removeItem(
+        "currentUser"
+    );
+
+    localStorage.removeItem(
+        "loggedInUser"
+    );
+
+    localStorage.removeItem(
+        "sakhiShieldUser"
+    );
+
+
+    window.location.href =
+        "/index.html";
+
+}
+
+
+/* ============================================================
+   PAGE START
+============================================================ */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        initializeMap();
+
+        initializeSocket();
+
+        loadLatestLocation();
+
+        loadLocationHistory();
+
+    }
+);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SakhiShield - Create Account</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #ffe4ec,
+                    #f7d9ff
+                );
+
+            padding: 20px;
+        }
+
+        .container {
+            width: 430px;
+            max-width: 100%;
+
+            background: white;
+
+            padding: 35px;
+
+            border-radius: 22px;
+
+            box-shadow:
+                0 12px 40px
+                rgba(0, 0, 0, 0.15);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 5px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #d63384;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+
+            color: #444;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+
+            padding: 13px;
+
+            border: 1px solid #ddd;
+
+            border-radius: 10px;
+
+            outline: none;
+
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #d63384;
+
+            box-shadow:
+                0 0 6px
+                rgba(214, 51, 132, 0.20);
+        }
+
+        .password-box {
+            position: relative;
+        }
+
+        .password-box input {
+            padding-right: 45px;
+        }
+
+        .show-password {
+            position: absolute;
+
+            right: 12px;
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            cursor: pointer;
+
+            font-size: 18px;
+        }
+
+        button {
+            width: 100%;
+
+            padding: 14px;
+
+            border: none;
+
+            border-radius: 10px;
+
+            background: #d63384;
+
+            color: white;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            margin-top: 5px;
+        }
+
+        button:hover {
+            background: #b82c70;
+        }
+
+        button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        #message {
+            text-align: center;
+
+            margin-top: 15px;
+
+            font-size: 14px;
+
+            min-height: 20px;
+        }
+
+        .login {
+            text-align: center;
+
+            margin-top: 20px;
+
+            font-size: 14px;
+
+            color: #555;
+        }
+
+        .login a {
+            color: #d63384;
+
+            text-decoration: none;
+
+            font-weight: bold;
+        }
+
+        .login a:hover {
+            text-decoration: underline;
+        }
+
+        .security {
+            text-align: center;
+
+            margin-top: 20px;
+
+            font-size: 12px;
+
+            color: #777;
+        }
+
+        .password-info {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 500px) {
+
+            .container {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+    <div class="container">
+
+        <div class="logo">
+            🛡️
+        </div>
+
+        <h1>
+            Create Account
+        </h1>
+
+        <p class="subtitle">
+            Join SakhiShield and stay safer
+        </p>
+
+
+        <!-- REGISTER FORM -->
+
+        <form id="registerForm">
+
+            <!-- NAME -->
+
+            <div class="form-group">
+
+                <label for="name">
+                    Full Name
+                </label>
+
+                <input
+                    type="text"
+                    id="name"
+                    placeholder="Enter your full name"
+                    required
+                >
+
+            </div>
+
+
+            <!-- EMAIL -->
+
+            <div class="form-group">
+
+                <label for="email">
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+            </div>
+
+
+            <!-- PHONE -->
+
+            <div class="form-group">
+
+                <label for="phone">
+                    Phone Number
+                </label>
+
+                <input
+                    type="tel"
+                    id="phone"
+                    placeholder="Enter 10 digit mobile number"
+                    maxlength="10"
+                    required
+                >
+
+            </div>
+
+
+            <!-- PASSWORD -->
+
+            <div class="form-group">
+
+                <label for="password">
+                    Password
+                </label>
+
+                <div class="password-box">
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Create a password"
+                        minlength="6"
+                        required
+                    >
+
+                    <span
+                        class="show-password"
+                        id="showPassword"
+                        onclick="togglePassword()"
+                    >
+                        👁️
+                    </span>
+
+                </div>
+
+                <div class="password-info">
+                    Password must contain at least 6 characters.
+                </div>
+
+            </div>
+
+
+            <!-- CONFIRM PASSWORD -->
+
+            <div class="form-group">
+
+                <label for="confirmPassword">
+                    Confirm Password
+                </label>
+
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Re-enter your password"
+                    minlength="6"
+                    required
+                >
+
+            </div>
+
+
+            <!-- BUTTON -->
+
+            <button
+                type="submit"
+                id="registerButton"
+            >
+                Create Account
+            </button>
+
+        </form>
+
+
+        <!-- MESSAGE -->
+
+        <p id="message"></p>
+
+
+        <!-- LOGIN -->
+
+        <div class="login">
+
+            Already have an account?
+
+            <a href="login.html">
+                Login
+            </a>
+
+        </div>
+
+
+        <!-- SECURITY -->
+
+        <div class="security">
+
+            🔒 Your information is protected by SakhiShield
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // =========================
+        // GET ELEMENTS
+        // =========================
+
+        const registerForm =
+            document.getElementById("registerForm");
+
+        const message =
+            document.getElementById("message");
+
+        const registerButton =
+            document.getElementById("registerButton");
+
+
+        // =========================
+        // SHOW / HIDE PASSWORD
+        // =========================
+
+        function togglePassword() {
+
+            const password =
+                document.getElementById("password");
+
+            const confirmPassword =
+                document.getElementById("confirmPassword");
+
+            const icon =
+                document.getElementById("showPassword");
+
+
+            if (password.type === "password") {
+
+                password.type = "text";
+                confirmPassword.type = "text";
+
+                icon.textContent = "🙈";
+
+            } else {
+
+                password.type = "password";
+                confirmPassword.type = "password";
+
+                icon.textContent = "👁️";
+            }
+        }
+
+
+        // =========================
+        // PHONE VALIDATION
+        // =========================
+
+        document
+            .getElementById("phone")
+            .addEventListener("input", function () {
+
+                this.value =
+                    this.value.replace(/\D/g, "");
+
+            });
+
+
+        // =========================
+        // REGISTER
+        // =========================
+
+        registerForm.addEventListener(
+            "submit",
+            async function (event) {
+
+                event.preventDefault();
+
+
+                // Get values
+
+                const name =
+                    document
+                        .getElementById("name")
+                        .value
+                        .trim();
+
+
+                const email =
+                    document
+                        .getElementById("email")
+                        .value
+                        .trim();
+
+
+                const phone =
+                    document
+                        .getElementById("phone")
+                        .value
+                        .trim();
+
+
+                const password =
+                    document
+                        .getElementById("password")
+                        .value;
+
+
+                const confirmPassword =
+                    document
+                        .getElementById("confirmPassword")
+                        .value;
+
+
+                // =========================
+                // VALIDATION
+                // =========================
+
+                if (name.length < 2) {
+
+                    message.style.color = "red";
+
+                    message.textContent =
+                        "Please enter a valid name.";
+
+                    return;
+                }
+
+
+                if (phone.length !== 10) {
+
+                    message.style.color = "red";
+
+                    message.textContent =
+                        "Please enter a valid 10 digit phone number.";
+
+                    return;
+                }
+
+
+                if (password.length < 6) {
+
+                    message.style.color = "red";
+
+                    message.textContent =
+                        "Password must contain at least 6 characters.";
+
+                    return;
+                }
+
+
+                if (password !== confirmPassword) {
+
+                    message.style.color = "red";
+
+                    message.textContent =
+                        "Passwords do not match.";
+
+                    return;
+                }
+
+
+                // =========================
+                // LOADING
+                // =========================
+
+                registerButton.disabled = true;
+
+                registerButton.textContent =
+                    "Creating Account...";
+
+
+                message.style.color = "#555";
+
+                message.textContent =
+                    "Please wait...";
+
+
+                // =========================
+                // API REQUEST
+                // =========================
+
+                try {
+
+                    const response =
+                        await fetch(
+                            "/api/register",
+                            {
+
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body:
+                                    JSON.stringify({
+
+                                        name: name,
+
+                                        email: email,
+
+                                        phone: phone,
+
+                                        password: password
+
+                                    })
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+                    // =========================
+                    // SUCCESS
+                    // =========================
+
+                    if (data.success) {
+
+                        message.style.color =
+                            "green";
+
+                        message.textContent =
+                            "Account created successfully! Redirecting to login...";
+
+
+                        registerForm.reset();
+
+
+                        setTimeout(
+                            function () {
+
+                                window.location.href =
+                                    "login.html";
+
+                            },
+                            1500
+                        );
+
+                    }
+
+
+                    // =========================
+                    // ERROR
+                    // =========================
+
+                    else {
+
+                        message.style.color =
+                            "red";
+
+                        message.textContent =
+                            data.message ||
+                            "Registration failed.";
+
+                        registerButton.disabled =
+                            false;
+
+                        registerButton.textContent =
+                            "Create Account";
+                    }
+
+                }
+
+
+                // =========================
+                // SERVER ERROR
+                // =========================
+
+                catch (error) {
+
+                    console.error(
+                        "Registration error:",
+                        error
+                    );
+
+
+                    message.style.color =
+                        "red";
+
+                    message.textContent =
+                        "Server connection failed. Please check your server.";
+
+                    registerButton.disabled =
+                        false;
+
+                    registerButton.textContent =
+                        "Create Account";
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>

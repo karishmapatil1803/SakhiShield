@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SakhiShield | Settings</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #fff7fb;
+            color: #26384d;
+            transition: 0.3s;
+        }
+
+        /* ================= HEADER ================= */
+
+        .header {
+            background: linear-gradient(100deg, #df1375, #923bb0);
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(80, 20, 80, .2);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 45px;
+        }
+
+        .logo h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .logo p {
+            margin: 4px 0 0;
+            opacity: .9;
+        }
+
+        .logout {
+            border: 0;
+            padding: 12px 22px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .2);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logout:hover {
+            background: rgba(255, 255, 255, .3);
+        }
+
+        /* ================= NAVIGATION ================= */
+
+        .nav {
+            background: white;
+            padding: 12px 5%;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: #673a91;
+            font-weight: bold;
+            padding: 10px 15px;
+            border-radius: 10px;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: #fce5f2;
+            color: #d5267c;
+        }
+
+        /* ================= CONTAINER ================= */
+
+        .container {
+            width: 92%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .page-title {
+            margin-bottom: 25px;
+        }
+
+        .page-title h2 {
+            margin: 0;
+            font-size: 36px;
+            color: #26384d;
+        }
+
+        .page-title p {
+            color: #71849a;
+            font-size: 17px;
+        }
+
+        /* ================= SETTINGS CARD ================= */
+
+        .settings-card {
+            background: white;
+            border-radius: 22px;
+            padding: 28px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 25px rgba(100, 30, 100, .08);
+        }
+
+        .settings-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #f0e4ec;
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+        }
+
+        .settings-title .icon {
+            font-size: 30px;
+        }
+
+        .settings-title h3 {
+            margin: 0;
+            color: #d5267c;
+            font-size: 22px;
+        }
+
+        .settings-title p {
+            margin: 4px 0 0;
+            color: #71849a;
+            font-size: 14px;
+        }
+
+        /* ================= SETTING ROW ================= */
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 18px 0;
+            border-bottom: 1px solid #f5eaf0;
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-info strong {
+            display: block;
+            font-size: 17px;
+            color: #35495e;
+            margin-bottom: 5px;
+        }
+
+        .setting-info span {
+            display: block;
+            color: #71849a;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* ================= BUTTONS ================= */
+
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 11px 18px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #d5267c;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #b81d69;
+        }
+
+        .btn-secondary {
+            background: #fce5f2;
+            color: #d5267c;
+        }
+
+        .btn-secondary:hover {
+            background: #f8d2e5;
+        }
+
+        .btn-danger {
+            background: #ed2844;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #cf1834;
+        }
+
+        /* ================= INPUTS ================= */
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #35495e;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #e3d5df;
+            border-radius: 10px;
+            outline: none;
+            font-size: 15px;
+            background: white;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: #d5267c;
+            box-shadow: 0 0 0 3px rgba(213, 38, 124, .1);
+        }
+
+        .password-box {
+            max-width: 600px;
+        }
+
+        /* ================= TOGGLE ================= */
+
+        .switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: #ccc;
+            border-radius: 30px;
+            transition: .3s;
+        }
+
+        .slider:before {
+            content: "";
+            position: absolute;
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            top: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: .3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, .2);
+        }
+
+        .switch input:checked + .slider {
+            background: #d5267c;
+        }
+
+        .switch input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        /* ================= STATUS ================= */
+
+        .status-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #e9f9ef;
+            color: #087d3d;
+            padding: 14px;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background: #0aa64f;
+            border-radius: 50%;
+        }
+
+        /* ================= SECURITY BOX ================= */
+
+        .security-box {
+            background: #fff8e8;
+            border: 1px solid #ffe1a3;
+            color: #795b13;
+            padding: 16px;
+            border-radius: 12px;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        /* ================= SAVE ================= */
+
+        .save-area {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .save-btn {
+            padding: 14px 35px;
+            font-size: 16px;
+            border-radius: 13px;
+        }
+
+        #saveMessage {
+            margin-top: 12px;
+            font-weight: bold;
+            color: #087d3d;
+        }
+
+        /* ================= DARK MODE ================= */
+
+        body.dark {
+            background: #17131a;
+            color: #eeeeee;
+        }
+
+        body.dark .nav,
+        body.dark .settings-card {
+            background: #241d27;
+        }
+
+        body.dark .nav a {
+            color: #e8cde1;
+        }
+
+        body.dark .nav a:hover,
+        body.dark .nav a.active {
+            background: #40253b;
+            color: #ff72b2;
+        }
+
+        body.dark .page-title h2,
+        body.dark .setting-info strong,
+        body.dark .input-group label {
+            color: #ffffff;
+        }
+
+        body.dark .page-title p,
+        body.dark .setting-info span {
+            color: #c4b9c4;
+        }
+
+        body.dark .settings-title {
+            border-color: #3b303d;
+        }
+
+        body.dark .setting-row {
+            border-color: #3b303d;
+        }
+
+        body.dark .input-group input,
+        body.dark .input-group select {
+            background: #302731;
+            color: white;
+            border-color: #514354;
+        }
+
+        /* ================= FOOTER ================= */
+
+        footer {
+            text-align: center;
+            color: #71849a;
+            padding: 30px;
+        }
+
+        /* ================= MOBILE ================= */
+
+        @media(max-width: 700px) {
+
+            .header {
+                padding: 18px;
+            }
+
+            .logo h1 {
+                font-size: 23px;
+            }
+
+            .logo-icon {
+                font-size: 35px;
+            }
+
+            .logout {
+                padding: 9px 13px;
+            }
+
+            .container {
+                width: 94%;
+                margin-top: 25px;
+            }
+
+            .page-title h2 {
+                font-size: 28px;
+            }
+
+            .settings-card {
+                padding: 20px;
+                border-radius: 18px;
+            }
+
+            .setting-row {
+                align-items: flex-start;
+            }
+
+            .setting-row .btn {
+                white-space: nowrap;
+            }
+
+            .nav {
+                padding: 10px;
+            }
+
+            .nav a {
+                padding: 9px 11px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= HEADER ================= -->
+
+    <header class="header">
+
+        <div class="logo">
+
+            <div class="logo-icon">
+                🛡️
+            </div>
+
+            <div>
+                <h1>SakhiShield</h1>
+                <p>Safety Settings</p>
+            </div>
+
+        </div>
+
+        <button class="logout" onclick="logout()">
+            Logout
+        </button>
+
+    </header>
+
+
+    <!-- ================= NAVIGATION ================= -->
+
+    <nav class="nav">
+
+        <a href="/dashboard.html">
+            🏠 Dashboard
+        </a>
+
+        <a href="/profile.html">
+            👤 Profile
+        </a>
+
+        <a href="/contacts.html">
+            👥 Trusted Contacts
+        </a>
+
+        <a href="/location.html">
+            📍 Live Location
+        </a>
+
+        <a href="/location-history.html">
+            🗺️ Location History
+        </a>
+
+        <a href="/sos.html">
+            🚨 SOS
+        </a>
+
+        <a href="/sos-history.html">
+            🚨 SOS History
+        </a>
+
+        <a href="/incidents.html">
+            📋 Incidents
+        </a>
+
+        <a class="active" href="/settings.html">
+            ⚙️ Settings
+        </a>
+
+    </nav>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="container">
+
+        <div class="page-title">
+
+            <h2>
+                ⚙️ Settings
+            </h2>
+
+            <p>
+                Manage your SakhiShield account, safety and application preferences.
+            </p>
+
+        </div>
+
+
+        <!-- ================= PROFILE ================= -->
+
+        <section class="settings-card">
+
+            <div class="settings-title">
+
+                <div class="icon">
+                    👤
+                </div>
+
+                <div>
+                    <h3>Profile</h3>
+                    <p>Manage your personal information.</p>
+                </div>
+
+            </div>
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>My Profile</strong>
+
+                    <span>
+                        View or update your name, email and other profile information.
+                    </span>
+
+                </div>
+
+                <button class="btn btn-primary"
+                    onclick="location.href='/profile.html'">
+
+                    Open Profile
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= PASSWORD ================= -->
+
+        <section class="settings-card">
+
+            <div class="settings-title">
+
+                <div class="icon">
+                    🔐
+                </div>
+
+                <div>
+                    <h3>Change Password</h3>
+                    <p>Keep your account protected with a strong password.</p>
+                </div>
+
+            </div>
+
+            <div class="password-box">
+
+                <div class="input-group">
+
+                    <label>
+                        Current Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="currentPassword"
+                        placeholder="Enter current password">
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label>
+                        New Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="newPassword"
+                        placeholder="Enter new password">
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label>
+                        Confirm New Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        placeholder="Confirm new password">
+
+                </div>
+
+
+                <button
+                    class="btn btn-primary"
+                    onclick="changePassword()">
+
+                    🔒 Change Password
+
+                </button>
+
+                <p id="passwordMessage"></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= TRUSTED CONTACTS ================= -->
+
+        <section class="settings-card">
+
+            <div class="settings-title">
+
+                <div class="icon">
+                    👥
+                </div>
+
+                <div>
+                    <h3>Trusted Contacts</h3>
+                    <p>Manage people who can be associated with your safety alerts.</p>
+                </div>
+
+            </div>
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>Manage Trusted Contacts</strong>
+
+                    <span>
+                        Add, view or remove your trusted contacts.
+                    </span>
+
+                </div>
+
+                <button
+                    class="btn btn-primary"
+                    onclick="location.href='/contacts.html'">
+
+                    Manage Contacts
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= LOCATION ================= -->
+
+        <section class="settings-card">
+
+            <div class="settings-title">
+
+                <div class="icon">
+                    📍
+                </div>
+
+                <div>
+                    <h3>Location & GPS</h3>
+                    <p>Control location-related application preferences.</p>
+                </div>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>Location Tracking</strong>
+
+                    <span>
+                        Allow SakhiShield to use your browser's location while the application is running.
+                    </span>
+
+                </div>
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="locationToggle"
+                        checked
+                        onchange="locationSettingChanged()">
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>High Accuracy GPS</strong>
+
+                    <span>
+                        Request high-accuracy location information when available.
+                    </span>
+
+                </div>
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="highAccuracyToggle"
+                        checked
+                        onchange="saveSettings()">
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+
+            <div id="locationStatus"
+                class="status-box">
+
+                <div class="status-dot"></div>
+
+                <span>
+                    Location permission status: Checking...
+                </span>
+
+            </div>
+
+
+            <br>
+
+            <button
+                class="btn btn-secondary"
+                onclick="requestLocationPermission()">
+
+                📍 Check Location Permission
+
+            </button>
+
+        </section>
+
+
+        <!-- ================= SOS SETTINGS ================= -->
+
+        <section class="settings-card">
+
+            <div class="settings-title">
+
+                <div class="icon">
+                    🚨
+                </div>
+
+                <div>
+                    <h3>SOS Settings</h3>
+                    <p>Configure your emergency preferences.</p>
+                </div>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>Emergency SOS</strong>
+
+                    <span>
+                        Keep emergency SOS functionality available in the application.
+                    </span>
+
+                </div>
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="sosToggle"
+                        checked
+                        onchange="saveSettings()">
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>SOS Confirmation</strong>
+
+                    <span>
+                        Ask for confirmation before activating SOS.
+                    </span>
+
+                </div>
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="sosConfirmToggle"
+                        checked
+                        onchange="saveSettings()">
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>SOS Countdown</strong>
+
+                    <span>
+                        Select a countdown duration before an SOS action.
+                    </span>
+
+                </div>
+
+                <select
+                    id="sosCountdown"
+                    onchange="saveSettings()"
+                    style="width:130px;padding:10px;border:1px solid #e3d5df;border-radius:10px;">
+
+                    <option value="0">No countdown</option>
+                    <option value="3">3 seconds</option>
+                    <option value="5" selected>5 seconds</option>
+                    <option value="10">10 seconds</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="security-box">
+
+                ⚠️ <strong>Emergency Safety Note:</strong>
+
+                <br>
+
+                SakhiShield's SOS feature records the emergency event and location
+                through the application backend. Actual SMS, WhatsApp or other
+                external emergency communication requires a configured messaging
+                service.
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= NOTIFICATIONS ================= -->
+
+        <section class="settings-card">
+
+            <div class="settings-title">
+
+                <div class="icon">
+                    🔔
+                </div>
+
+                <div>
+                    <h3>Notifications</h3>
+                    <p>Manage application notification preferences.</p>
+                </div>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>Notifications</strong>
+
+                    <span>
+                        Enable notifications supported by your browser and application.
+                    </span>
+
+                </div>
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="notificationToggle"
+                        checked
+                        onchange="saveSettings()">
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>Emergency Alerts</strong>
+
+                    <span>
+                        Keep emergency-related alerts enabled.
+                    </span>
+
+                </div>
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="emergencyNotificationToggle"
+                        checked
+                        onchange="saveSettings()">
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+
+            <button
+                class="btn btn-secondary"
+                onclick="requestNotifications()">
+
+                🔔 Allow Browser Notifications
+
+            </button>
+
+            <p id="notificationMessage"></p>
+
+        </section>
+
+
+        <!-- ================= APPEARANCE ================= -->
+
+        <section class="settings-card">
+
+            <div class="settings-title">
+
+                <div class="icon">
+                    🎨
+                </div>
+
+                <div>
+                    <h3>Appearance</h3>
+                    <p>Customize how SakhiShield looks.</p>
+                </div>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>Dark Mode</strong>
+
+                    <span>
+                        Switch between light and dark appearance.
+                    </span>
+
+                </div>
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="darkModeToggle"
+                        onchange="toggleDarkMode()">
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= PRIVACY ================= -->
+
+        <section class="settings-card">
+
+            <div class="settings-title">
+
+                <div class="icon">
+                    🔒
+                </div>
+
+                <div>
+                    <h3>Privacy & Security</h3>
+                    <p>Manage account and browser security options.</p>
+                </div>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>Secure Login</strong>
+
+                    <span>
+                        Your authenticated requests use the login token stored by the application.
+                    </span>
+
+                </div>
+
+                <span style="color:#087d3d;font-weight:bold;">
+                    ✓ Enabled
+                </span>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>Location Privacy</strong>
+
+                    <span>
+                        Location access can be controlled through your browser permissions.
+                    </span>
+
+                </div>
+
+                <button
+                    class="btn btn-secondary"
+                    onclick="requestLocationPermission()">
+
+                    Check
+
+                </button>
+
+            </div>
+
+
+            <div class="security-box">
+
+                🔐 <strong>Security Tip:</strong>
+
+                <br>
+
+                Never share your SakhiShield password or authentication information
+                with another person.
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= LANGUAGE ================= -->
+
+        <section class="settings-card">
+
+            <div class="settings-title">
+
+                <div class="icon">
+                    🌐
+                </div>
+
+                <div>
+                    <h3>Language</h3>
+                    <p>Select your preferred application language.</p>
+                </div>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>Application Language</strong>
+
+                    <span>
+                        Save your preferred language for future application updates.
+                    </span>
+
+                </div>
+
+                <select
+                    id="languageSelect"
+                    onchange="saveSettings()"
+                    style="width:180px;padding:10px;border:1px solid #e3d5df;border-radius:10px;">
+
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                    <option value="mr">Marathi</option>
+
+                </select>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= ACCOUNT ================= -->
+
+        <section class="settings-card">
+
+            <div class="settings-title">
+
+                <div class="icon">
+                    👤
+                </div>
+
+                <div>
+                    <h3>Account</h3>
+                    <p>Account-related actions.</p>
+                </div>
+
+            </div>
+
+
+            <div class="setting-row">
+
+                <div class="setting-info">
+
+                    <strong>Logout</strong>
+
+                    <span>
+                        Sign out from your SakhiShield account on this browser.
+                    </span>
+
+                </div>
+
+                <button
+                    class="btn btn-danger"
+                    onclick="logout()">
+
+                    🚪 Logout
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= SAVE ================= -->
+
+        <div class="save-area">
+
+            <button
+                class="btn btn-primary save-btn"
+                onclick="saveSettings(true)">
+
+                💾 Save All Settings
+
+            </button>
+
+            <div id="saveMessage"></div>
+
+        </div>
+
+    </main>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer>
+
+        © 2026 SakhiShield • Your safety matters 💗
+
+    </footer>
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <script>
+
+        /* ============================================================
+           SAKHISHIELD SETTINGS
+        ============================================================ */
+
+        const API = window.location.origin;
+
+
+        /* ============================================================
+           AUTHENTICATION
+        ============================================================ */
+
+        const token =
+            localStorage.getItem("token");
+
+        const storedUser =
+            localStorage.getItem("user");
+
+
+        if (!token || !storedUser) {
+
+            window.location.href =
+                "/login.html";
+
+        }
+
+
+        /* ============================================================
+           LOAD SETTINGS
+        ============================================================ */
+
+        function loadSettings() {
+
+            const settings =
+                JSON.parse(
+                    localStorage.getItem("sakhiShieldSettings") || "{}"
+                );
+
+
+            document.getElementById(
+                "locationToggle"
+            ).checked =
+                settings.locationTracking !== false;
+
+
+            document.getElementById(
+                "highAccuracyToggle"
+            ).checked =
+                settings.highAccuracy !== false;
+
+
+            document.getElementById(
+                "sosToggle"
+            ).checked =
+                settings.sosEnabled !== false;
+
+
+            document.getElementById(
+                "sosConfirmToggle"
+            ).checked =
+                settings.sosConfirmation !== false;
+
+
+            document.getElementById(
+                "sosCountdown"
+            ).value =
+                settings.sosCountdown || "5";
+
+
+            document.getElementById(
+                "notificationToggle"
+            ).checked =
+                settings.notifications !== false;
+
+
+            document.getElementById(
+                "emergencyNotificationToggle"
+            ).checked =
+                settings.emergencyNotifications !== false;
+
+
+            document.getElementById(
+                "languageSelect"
+            ).value =
+                settings.language || "en";
+
+
+            /* Dark Mode */
+
+            const darkMode =
+                settings.darkMode === true;
+
+            document.getElementById(
+                "darkModeToggle"
+            ).checked =
+                darkMode;
+
+            applyDarkMode(darkMode);
+
+
+            checkLocationPermission();
+
+        }
+
+
+        /* ============================================================
+           SAVE SETTINGS
+        ============================================================ */
+
+        function saveSettings(showMessage = false) {
+
+            const settings = {
+
+                locationTracking:
+                    document.getElementById(
+                        "locationToggle"
+                    ).checked,
+
+                highAccuracy:
+                    document.getElementById(
+                        "highAccuracyToggle"
+                    ).checked,
+
+                sosEnabled:
+                    document.getElementById(
+                        "sosToggle"
+                    ).checked,
+
+                sosConfirmation:
+                    document.getElementById(
+                        "sosConfirmToggle"
+                    ).checked,
+
+                sosCountdown:
+                    document.getElementById(
+                        "sosCountdown"
+                    ).value,
+
+                notifications:
+                    document.getElementById(
+                        "notificationToggle"
+                    ).checked,
+
+                emergencyNotifications:
+                    document.getElementById(
+                        "emergencyNotificationToggle"
+                    ).checked,
+
+                darkMode:
+                    document.getElementById(
+                        "darkModeToggle"
+                    ).checked,
+
+                language:
+                    document.getElementById(
+                        "languageSelect"
+                    ).value
+
+            };
+
+
+            localStorage.setItem(
+                "sakhiShieldSettings",
+                JSON.stringify(settings)
+            );
+
+
+            if (showMessage) {
+
+                const message =
+                    document.getElementById(
+                        "saveMessage"
+                    );
+
+                message.textContent =
+                    "✓ Settings saved successfully.";
+
+                setTimeout(() => {
+
+                    message.textContent = "";
+
+                }, 3000);
+
+            }
+
+        }
+
+
+        /* ============================================================
+           DARK MODE
+        ============================================================ */
+
+        function toggleDarkMode() {
+
+            const enabled =
+                document.getElementById(
+                    "darkModeToggle"
+                ).checked;
+
+
+            applyDarkMode(enabled);
+
+            saveSettings();
+
+        }
+
+
+        function applyDarkMode(enabled) {
+
+            if (enabled) {
+
+                document.body.classList.add("dark");
+
+            } else {
+
+                document.body.classList.remove("dark");
+
+            }
+
+        }
+
+
+        /* ============================================================
+           LOCATION SETTING
+        ============================================================ */
+
+        function locationSettingChanged() {
+
+            const enabled =
+                document.getElementById(
+                    "locationToggle"
+                ).checked;
+
+
+            if (enabled) {
+
+                requestLocationPermission();
+
+            } else {
+
+                document.getElementById(
+                    "locationStatus"
+                ).innerHTML =
+                    `
+                    <div class="status-dot"
+                         style="background:#ed2844;"></div>
+
+                    <span>
+                        Location tracking preference disabled.
+                    </span>
+                    `;
+
+            }
+
+
+            saveSettings();
+
+        }
+
+
+        /* ============================================================
+           LOCATION PERMISSION
+        ============================================================ */
+
+        function requestLocationPermission() {
+
+            if (!navigator.geolocation) {
+
+                document.getElementById(
+                    "locationStatus"
+                ).innerHTML =
+                    `
+                    <div class="status-dot"
+                         style="background:#ed2844;"></div>
+
+                    <span>
+                        Geolocation is not supported by this browser.
+                    </span>
+                    `;
+
+                return;
+
+            }
+
+
+            navigator.geolocation.getCurrentPosition(
+
+                position => {
+
+                    document.getElementById(
+                        "locationStatus"
+                    ).innerHTML =
+                        `
+                        <div class="status-dot"></div>
+
+                        <span>
+                            Location permission available ✓
+                            <br>
+                            Accuracy: ${Math.round(
+                                position.coords.accuracy
+                            )} meters
+                        </span>
+                        `;
+
+                },
+
+                error => {
+
+                    let message =
+                        "Location permission is unavailable.";
+
+                    if (error.code === 1) {
+
+                        message =
+                            "Location permission was denied.";
+
+                    }
+
+                    if (error.code === 2) {
+
+                        message =
+                            "Location information is unavailable.";
+
+                    }
+
+                    if (error.code === 3) {
+
+                        message =
+                            "Location request timed out.";
+
+                    }
+
+
+                    document.getElementById(
+                        "locationStatus"
+                    ).innerHTML =
+                        `
+                        <div class="status-dot"
+                             style="background:#ed2844;"></div>
+
+                        <span>
+                            ${message}
+                        </span>
+                        `;
+
+                },
+
+                {
+                    enableHighAccuracy:
+                        document.getElementById(
+                            "highAccuracyToggle"
+                        ).checked,
+
+                    timeout: 10000,
+
+                    maximumAge: 0
+
+                }
+
+            );
+
+        }
+
+
+        function checkLocationPermission() {
+
+            if (
+                navigator.permissions &&
+                navigator.permissions.query
+            ) {
+
+                navigator.permissions.query({
+                    name: "geolocation"
+                })
+                .then(permission => {
+
+                    updateLocationPermissionStatus(
+                        permission.state
+                    );
+
+
+                    permission.onchange =
+                        () => {
+
+                            updateLocationPermissionStatus(
+                                permission.state
+                            );
+
+                        };
+
+                })
+                .catch(() => {
+
+                    document.getElementById(
+                        "locationStatus"
+                    ).innerHTML =
+                        `
+                        <div class="status-dot"></div>
+
+                        <span>
+                            Click "Check Location Permission".
+                        </span>
+                        `;
+
+                });
+
+            } else {
+
+                document.getElementById(
+                    "locationStatus"
+                ).innerHTML =
+                    `
+                    <div class="status-dot"></div>
+
+                    <span>
+                        Click "Check Location Permission".
+                    </span>
+                    `;
+
+            }
+
+        }
+
+
+        function updateLocationPermissionStatus(state) {
+
+            let message =
+                "Location permission status: " +
+                state;
+
+
+            let dotColor =
+                "#0aa64f";
+
+
+            if (state === "denied") {
+
+                dotColor =
+                    "#ed2844";
+
+            }
+
+
+            if (state === "prompt") {
+
+                message =
+                    "Location permission: Not decided yet.";
+
+            }
+
+
+            if (state === "granted") {
+
+                message =
+                    "Location permission: Granted ✓";
+
+            }
+
+
+            document.getElementById(
+                "locationStatus"
+            ).innerHTML =
+                `
+                <div class="status-dot"
+                     style="background:${dotColor};"></div>
+
+                <span>
+                    ${message}
+                </span>
+                `;
+
+        }
+
+
+        /* ============================================================
+           NOTIFICATIONS
+        ============================================================ */
+
+        async function requestNotifications() {
+
+            if (!("Notification" in window)) {
+
+                document.getElementById(
+                    "notificationMessage"
+                ).textContent =
+                    "Browser notifications are not supported.";
+
+                return;
+
+            }
+
+
+            try {
+
+                const permission =
+                    await Notification.requestPermission();
+
+
+                const message =
+                    document.getElementById(
+                        "notificationMessage"
+                    );
+
+
+                if (permission === "granted") {
+
+                    message.style.color =
+                        "#087d3d";
+
+                    message.textContent =
+                        "✓ Browser notifications enabled.";
+
+                } else if (permission === "denied") {
+
+                    message.style.color =
+                        "#ed2844";
+
+                    message.textContent =
+                        "Notifications were denied by the browser.";
+
+                } else {
+
+                    message.textContent =
+                        "Notification permission was not granted.";
+
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Notification error:",
+                    error
+                );
+
+            }
+
+        }
+
+
+        /* ============================================================
+           CHANGE PASSWORD
+        ============================================================ */
+
+        function changePassword() {
+
+            const currentPassword =
+                document.getElementById(
+                    "currentPassword"
+                ).value.trim();
+
+
+            const newPassword =
+                document.getElementById(
+                    "newPassword"
+                ).value.trim();
+
+
+            const confirmPassword =
+                document.getElementById(
+                    "confirmPassword"
+                ).value.trim();
+
+
+            const message =
+                document.getElementById(
+                    "passwordMessage"
+                );
+
+
+            if (
+                !currentPassword ||
+                !newPassword ||
+                !confirmPassword
+            ) {
+
+                message.style.color =
+                    "#ed2844";
+
+                message.textContent =
+                    "Please fill all password fields.";
+
+                return;
+
+            }
+
+
+            if (newPassword.length < 6) {
+
+                message.style.color =
+                    "#ed2844";
+
+                message.textContent =
+                    "New password must contain at least 6 characters.";
+
+                return;
+
+            }
+
+
+            if (newPassword !== confirmPassword) {
+
+                message.style.color =
+                    "#ed2844";
+
+                message.textContent =
+                    "New password and confirmation do not match.";
+
+                return;
+
+            }
+
+
+            /*
+                IMPORTANT:
+
+                The current SakhiShield backend does not provide
+                a password-change API in the supplied dashboard code.
+
+                Therefore this page does NOT pretend that the password
+                was changed successfully.
+            */
+
+            message.style.color =
+                "#795b13";
+
+            message.textContent =
+                "Password change API is not connected yet. Backend endpoint is required.";
+
+        }
+
+
+        /* ============================================================
+           LOGOUT
+        ============================================================ */
+
+        function logout() {
+
+            localStorage.removeItem(
+                "token"
+            );
+
+            localStorage.removeItem(
+                "user"
+            );
+
+            localStorage.removeItem(
+                "userId"
+            );
+
+            localStorage.removeItem(
+                "currentUser"
+            );
+
+            localStorage.removeItem(
+                "loggedInUser"
+            );
+
+            localStorage.removeItem(
+                "sakhiShieldUser"
+            );
+
+
+            window.location.href =
+                "/index.html";
+
+        }
+
+
+        /* ============================================================
+           START
+        ============================================================ */
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            () => {
+
+                loadSettings();
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>

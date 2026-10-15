@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SakhiShield | Location History</title>
+
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#fff7fb;
+  color:#26384d;
+}
+
+.header{
+  background:linear-gradient(100deg,#df1375,#923bb0);
+  color:white;
+  padding:20px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo-icon{
+  font-size:38px;
+}
+
+.logo h1{
+  margin:0;
+}
+
+.logo p{
+  margin:4px 0 0;
+  opacity:.9;
+}
+
+.logout{
+  border:0;
+  background:rgba(255,255,255,.2);
+  color:white;
+  padding:11px 18px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.nav{
+  background:white;
+  padding:12px 5%;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  box-shadow:0 2px 10px rgba(0,0,0,.06);
+}
+
+.nav a{
+  text-decoration:none;
+  color:#673a91;
+  font-weight:bold;
+  padding:9px 13px;
+  border-radius:10px;
+}
+
+.nav a:hover,
+.nav a.active{
+  background:#fce5f2;
+  color:#d5267c;
+}
+
+.container{
+  width:92%;
+  max-width:1200px;
+  margin:35px auto;
+}
+
+.title h2{
+  margin:0;
+  color:#d5267c;
+  font-size:34px;
+}
+
+.title p{
+  color:#71849a;
+}
+
+.topbar{
+  margin-top:25px;
+  background:white;
+  padding:20px;
+  border-radius:18px;
+  box-shadow:0 8px 25px rgba(100,30,100,.08);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+.count{
+  font-size:18px;
+  font-weight:bold;
+}
+
+.refresh{
+  border:0;
+  background:#673a91;
+  color:white;
+  padding:12px 20px;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.map-card,
+.history-card{
+  background:white;
+  border-radius:20px;
+  padding:20px;
+  margin-top:25px;
+  box-shadow:0 8px 25px rgba(100,30,100,.08);
+}
+
+.map-card h3,
+.history-card h3{
+  margin-top:0;
+  color:#673a91;
+}
+
+#map{
+  width:100%;
+  height:450px;
+  border-radius:15px;
+}
+
+.history-item{
+  border:1px solid #eee;
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:12px;
+  display:grid;
+  grid-template-columns:1fr 1fr 150px;
+  gap:15px;
+  align-items:center;
+}
+
+.location-title{
+  font-weight:bold;
+  color:#d5267c;
+}
+
+.location-time{
+  color:#71849a;
+  font-size:14px;
+  margin-top:5px;
+}
+
+.detail{
+  font-size:14px;
+}
+
+.detail strong{
+  color:#673a91;
+}
+
+.empty{
+  text-align:center;
+  padding:35px;
+  color:#71849a;
+}
+
+.error{
+  text-align:center;
+  padding:30px;
+  color:#d63950;
+}
+
+@media(max-width:800px){
+
+  .history-item{
+    grid-template-columns:1fr;
+  }
+
+  #map{
+    height:350px;
+  }
+}
+
+@media(max-width:600px){
+
+  .header{
+    padding:15px;
+  }
+
+  .logo h1{
+    font-size:21px;
+  }
+
+  .logo-icon{
+    font-size:30px;
+  }
+
+  .nav{
+    padding:8px;
+  }
+
+  .nav a{
+    font-size:12px;
+    padding:8px;
+  }
+
+  .container{
+    width:94%;
+  }
+
+  .title h2{
+    font-size:28px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+
+  <div class="logo">
+
+    <div class="logo-icon">🛡️</div>
+
+    <div>
+      <h1>SakhiShield</h1>
+      <p>Your Personal Safety Dashboard</p>
+    </div>
+
+  </div>
+
+  <button class="logout" onclick="logout()">
+    Logout
+  </button>
+
+</header>
+
+
+<nav class="nav">
+
+  <a href="/dashboard.html">
+    🏠 Dashboard
+  </a>
+
+  <a href="/profile.html">
+    👤 Profile
+  </a>
+
+  <a href="/contacts.html">
+    👥 Trusted Contacts
+  </a>
+
+  <a href="/location.html">
+    📍 Live Location
+  </a>
+
+  <a href="/location-history.html" class="active">
+    🗺️ Location History
+  </a>
+
+  <a href="/sos.html">
+    🚨 SOS
+  </a>
+
+  <a href="/sos-history.html">
+    🚨 SOS History
+  </a>
+
+  <a href="/incidents.html">
+    📋 Incidents
+  </a>
+
+</nav>
+
+
+<main class="container">
+
+  <div class="title">
+
+    <h2>
+      🗺️ Location History
+    </h2>
+
+    <p>
+      View your previously saved GPS locations from MongoDB.
+    </p>
+
+  </div>
+
+
+  <div class="topbar">
+
+    <div class="count">
+      📍 Saved Locations:
+      <span id="locationCount">0</span>
+    </div>
+
+    <button
+      class="refresh"
+      onclick="loadHistory()"
+    >
+      🔄 Refresh History
+    </button>
+
+  </div>
+
+
+  <section class="map-card">
+
+    <h3>
+      🗺️ Location Map
+    </h3>
+
+    <div id="map"></div>
+
+  </section>
+
+
+  <section class="history-card">
+
+    <h3>
+      🕒 Location Records
+    </h3>
+
+    <div id="history">
+
+      <div class="empty">
+        Loading location history...
+      </div>
+
+    </div>
+
+  </section>
+
+</main>
+
+
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+<script>
+
+/* =====================================================
+   CONFIG
+===================================================== */
+
+const API = window.location.origin;
+
+const token =
+  localStorage.getItem("token");
+
+
+/* =====================================================
+   AUTH CHECK
+===================================================== */
+
+if(!token){
+
+  window.location.href =
+    "/index.html";
+
+}
+
+
+/* =====================================================
+   MAP VARIABLES
+===================================================== */
+
+let map;
+
+let markers = [];
+
+
+/* =====================================================
+   INITIALIZE MAP
+===================================================== */
+
+function initializeMap(){
+
+  map = L.map("map").setView(
+    [20.5937,78.9629],
+    5
+  );
+
+
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom:19,
+      attribution:
+        "&copy; OpenStreetMap contributors"
+    }
+  ).addTo(map);
+
+}
+
+
+/* =====================================================
+   CLEAR MAP
+===================================================== */
+
+function clearMarkers(){
+
+  markers.forEach(
+    marker => map.removeLayer(marker)
+  );
+
+  markers = [];
+
+}
+
+
+/* =====================================================
+   LOAD LOCATION HISTORY
+===================================================== */
+
+async function loadHistory(){
+
+  const history =
+    document.getElementById("history");
+
+  history.innerHTML = `
+    <div class="empty">
+      Loading location history...
+    </div>
+  `;
+
+
+  try{
+
+    const response =
+      await fetch(
+        `${API}/api/location/history`,
+        {
+          method:"GET",
+
+          headers:{
+            "Authorization":
+              `Bearer ${token}`
+          }
+        }
+      );
+
+
+    if(response.status === 401){
+
+      logout();
+      return;
+
+    }
+
+
+    const data =
+      await response.json();
+
+
+    if(!response.ok){
+
+      throw new Error(
+        data.message ||
+        "Unable to load location history"
+      );
+
+    }
+
+
+    const locations =
+      data.locations || [];
+
+
+    document.getElementById(
+      "locationCount"
+    ).textContent =
+      locations.length;
+
+
+    clearMarkers();
+
+
+    if(locations.length === 0){
+
+      history.innerHTML = `
+        <div class="empty">
+
+          📍 No location records found.
+
+          <br><br>
+
+          Start tracking from the
+          <b>Live Location</b> page.
+
+        </div>
+      `;
+
+      return;
+
+    }
+
+
+    displayHistory(locations);
+
+    displayMap(locations);
+
+
+  }catch(error){
+
+    console.error(
+      "Location history error:",
+      error
+    );
+
+
+    history.innerHTML = `
+      <div class="error">
+
+        ⚠️ Unable to load location history.
+
+        <br><br>
+
+        ${escapeHTML(error.message)}
+
+      </div>
+    `;
+
+  }
+
+}
+
+
+/* =====================================================
+   DISPLAY HISTORY
+===================================================== */
+
+function displayHistory(locations){
+
+  const history =
+    document.getElementById("history");
+
+
+  history.innerHTML =
+    locations.map(
+      (location,index) => {
+
+        const latitude =
+          Number(location.latitude)
+            .toFixed(6);
+
+        const longitude =
+          Number(location.longitude)
+            .toFixed(6);
+
+
+        const accuracy =
+          location.accuracy !== null &&
+          location.accuracy !== undefined
+            ? `${Math.round(
+                Number(location.accuracy)
+              )} m`
+            : "Not available";
+
+
+        const time =
+          location.timestamp ||
+          location.createdAt;
+
+
+        return `
+
+          <div class="history-item">
+
+            <div>
+
+              <div class="location-title">
+
+                📍 Location #${index + 1}
+
+              </div>
+
+              <div class="location-time">
+
+                🕒 ${
+                  time
+                    ? formatDate(time)
+                    : "Unknown time"
+                }
+
+              </div>
+
+            </div>
+
+
+            <div class="detail">
+
+              <strong>Latitude:</strong>
+              ${latitude}
+
+              <br>
+
+              <strong>Longitude:</strong>
+              ${longitude}
+
+            </div>
+
+
+            <div class="detail">
+
+              <strong>Accuracy:</strong>
+
+              <br>
+
+              ${accuracy}
+
+            </div>
+
+          </div>
+
+        `;
+
+      }
+    ).join("");
+
+}
+
+
+/* =====================================================
+   DISPLAY MAP
+===================================================== */
+
+function displayMap(locations){
+
+  if(!map){
+    return;
+  }
+
+
+  clearMarkers();
+
+
+  const points = [];
+
+
+  locations.forEach(
+    (location,index) => {
+
+      const lat =
+        Number(location.latitude);
+
+      const lng =
+        Number(location.longitude);
+
+
+      if(
+        Number.isNaN(lat) ||
+        Number.isNaN(lng)
+      ){
+
+        return;
+
+      }
+
+
+      const point =
+        [lat,lng];
+
+
+      points.push(point);
+
+
+      const time =
+        location.timestamp ||
+        location.createdAt;
+
+
+      const marker =
+        L.marker(point)
+          .addTo(map)
+          .bindPopup(`
+
+            <b>📍 Location #${index + 1}</b>
+
+            <br><br>
+
+            Latitude:
+            ${lat.toFixed(6)}
+
+            <br>
+
+            Longitude:
+            ${lng.toFixed(6)}
+
+            <br>
+
+            Accuracy:
+            ${
+              location.accuracy != null
+                ? Math.round(
+                    Number(location.accuracy)
+                  ) + " m"
+                : "N/A"
+            }
+
+            <br>
+
+            Time:
+            ${
+              time
+                ? formatDate(time)
+                : "Unknown"
+            }
+
+          `);
+
+
+      markers.push(marker);
+
+    }
+  );
+
+
+  if(points.length === 1){
+
+    map.setView(
+      points[0],
+      16
+    );
+
+  }
+
+
+  else if(points.length > 1){
+
+    const bounds =
+      L.latLngBounds(points);
+
+    map.fitBounds(
+      bounds,
+      {
+        padding:[30,30]
+      }
+    );
+
+  }
+
+}
+
+
+/* =====================================================
+   DATE FORMAT
+===================================================== */
+
+function formatDate(value){
+
+  try{
+
+    return new Date(value)
+      .toLocaleString(
+        "en-IN",
+        {
+          dateStyle:"medium",
+          timeStyle:"medium"
+        }
+      );
+
+  }catch(error){
+
+    return String(value);
+
+  }
+
+}
+
+
+/* =====================================================
+   HTML ESCAPE
+===================================================== */
+
+function escapeHTML(value){
+
+  return String(value)
+
+    .replace(
+      /&/g,
+      "&amp;"
+    )
+
+    .replace(
+      /</g,
+      "&lt;"
+    )
+
+    .replace(
+      />/g,
+      "&gt;"
+    )
+
+    .replace(
+      /"/g,
+      "&quot;"
+    )
+
+    .replace(
+      /'/g,
+      "&#039;"
+    );
+
+}
+
+
+/* =====================================================
+   LOGOUT
+===================================================== */
+
+function logout(){
+
+  localStorage.removeItem("token");
+
+  localStorage.removeItem("user");
+
+  localStorage.removeItem("userId");
+
+  localStorage.removeItem("currentUser");
+
+  localStorage.removeItem("loggedInUser");
+
+  localStorage.removeItem("sakhiShieldUser");
+
+
+  window.location.href =
+    "/index.html";
+
+}
+
+
+/* =====================================================
+   PAGE START
+===================================================== */
+
+document.addEventListener(
+  "DOMContentLoaded",
+  () => {
+
+    initializeMap();
+
+    loadHistory();
+
+  }
+);
+
+</script>
+
+</body>
+</html>

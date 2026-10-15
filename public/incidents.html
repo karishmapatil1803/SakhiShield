@@ -1,0 +1,468 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SakhiShield - Incidents</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #fff0f5;
+  color: #333;
+}
+
+header {
+  background: #c2185b;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 15px;
+  background: white;
+}
+
+nav a {
+  color: #c2185b;
+  text-decoration: none;
+  font-weight: bold;
+  padding: 8px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 25px auto;
+  padding: 15px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.stat-card {
+  background: white;
+  padding: 22px;
+  text-align: center;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px #0001;
+}
+
+.stat-card h3 {
+  color: #c2185b;
+  margin: 0 0 12px;
+}
+
+.stat-card .number {
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.section {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 20px 0;
+  box-shadow: 0 4px 15px #0001;
+}
+
+.incident {
+  border-left: 5px solid #e60045;
+  background: #fffafa;
+  padding: 18px;
+  margin: 15px 0;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.incident h3 {
+  color: #c2185b;
+  margin-top: 0;
+}
+
+.status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  background: #ffe0e6;
+  color: #b00020;
+}
+
+.status.resolved {
+  background: #d9f8e4;
+  color: #137333;
+}
+
+.details {
+  line-height: 1.8;
+  margin-top: 12px;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.refresh {
+  background: #c2185b;
+  color: white;
+}
+
+.resolve {
+  background: #16803c;
+  color: white;
+  margin-top: 12px;
+}
+
+.empty {
+  text-align: center;
+  color: #777;
+  padding: 25px;
+}
+
+.error {
+  background: #ffe0e0;
+  color: #b00020;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.back {
+  display: inline-block;
+  background: #c2185b;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  margin-top: 15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🛡️ SakhiShield</h1>
+  <p>Incident Management System</p>
+</header>
+
+<nav>
+  <a href="/dashboard.html">🏠 Dashboard</a>
+  <a href="/sos.html">🚨 SOS</a>
+  <a href="/location.html">📍 Live Location</a>
+  <a class="active" href="/incidents.html">📋 Incidents</a>
+  <a href="/settings.html">⚙️ Settings</a>
+</nav>
+
+<main class="container">
+
+  <h2>📋 Incidents Dashboard</h2>
+
+  <p>
+    View and manage your SOS emergency incidents.
+  </p>
+
+  <button class="refresh" onclick="loadIncidents()">
+    🔄 Refresh Incidents
+  </button>
+
+  <div class="stats">
+
+    <div class="stat-card">
+      <h3>Total Incidents</h3>
+      <div class="number" id="totalCount">0</div>
+    </div>
+
+    <div class="stat-card">
+      <h3>Active Incidents</h3>
+      <div class="number" id="activeCount">0</div>
+    </div>
+
+    <div class="stat-card">
+      <h3>Resolved Incidents</h3>
+      <div class="number" id="resolvedCount">0</div>
+    </div>
+
+  </div>
+
+  <section class="section">
+    <h2>🔴 Active Incidents</h2>
+    <div id="activeIncidents">
+      <div class="empty">Loading active incidents...</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>✅ Resolved Incidents</h2>
+    <div id="resolvedIncidents">
+      <div class="empty">Loading resolved incidents...</div>
+    </div>
+  </section>
+
+  <a href="/dashboard.html" class="back">
+    ← Back to Dashboard
+  </a>
+
+</main>
+
+<script>
+
+const API = window.location.origin;
+const token = localStorage.getItem("token");
+
+const activeContainer =
+  document.getElementById("activeIncidents");
+
+const resolvedContainer =
+  document.getElementById("resolvedIncidents");
+
+if (!token) {
+  alert("Please login first.");
+  window.location.href = "/index.html";
+}
+
+function escapeHTML(value) {
+  const div = document.createElement("div");
+  div.textContent = value ?? "";
+  return div.innerHTML;
+}
+
+function formatDate(value) {
+
+  if (!value) return "Date unavailable";
+
+  const date = new Date(value);
+
+  if (isNaN(date.getTime())) {
+    return "Date unavailable";
+  }
+
+  return date.toLocaleString("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "medium"
+  });
+}
+
+function createIncidentCard(item, isResolved) {
+
+  const status = item.status || "Unknown";
+
+  let locationHTML = "Location unavailable";
+
+  if (
+    item.latitude !== null &&
+    item.latitude !== undefined &&
+    item.longitude !== null &&
+    item.longitude !== undefined
+  ) {
+
+    const lat = item.latitude;
+    const lng = item.longitude;
+
+    locationHTML = `
+      ${escapeHTML(lat)}, ${escapeHTML(lng)}
+      <br>
+      <a
+        href="https://www.google.com/maps?q=${encodeURIComponent(lat)},${encodeURIComponent(lng)}"
+        target="_blank"
+        rel="noopener noreferrer">
+        📍 View Location
+      </a>
+    `;
+  }
+
+  return `
+    <div class="incident">
+
+      <h3>🚨 ${escapeHTML(item.type || "Incident")}</h3>
+
+      <span class="status ${isResolved ? "resolved" : ""}">
+        ${escapeHTML(status)}
+      </span>
+
+      <div class="details">
+
+        <p>
+          <b>Incident ID:</b><br>
+          ${escapeHTML(item._id || "Unavailable")}
+        </p>
+
+        <p>
+          <b>Date & Time:</b><br>
+          ${formatDate(item.createdAt || item.timestamp)}
+        </p>
+
+        <p>
+          <b>Location:</b><br>
+          ${locationHTML}
+        </p>
+
+      </div>
+
+      ${
+        !isResolved
+        ? `
+          <button
+            class="resolve"
+            onclick="resolveIncident('${escapeHTML(item._id)}')">
+            ✅ Mark as Resolved
+          </button>
+        `
+        : ""
+      }
+
+    </div>
+  `;
+}
+
+async function loadIncidents() {
+
+  activeContainer.innerHTML =
+    '<div class="empty">Loading...</div>';
+
+  resolvedContainer.innerHTML =
+    '<div class="empty">Loading...</div>';
+
+  try {
+
+    const response = await fetch(API + "/api/incidents", {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+
+      alert("Session expired. Please login again.");
+      window.location.href = "/index.html";
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to load incidents");
+    }
+
+    const incidents = data.incidents || [];
+
+    const active = incidents.filter(item =>
+      ["active", "open"].includes(
+        String(item.status || "").toLowerCase()
+      )
+    );
+
+    const resolved = incidents.filter(item =>
+      ["resolved", "closed", "completed"].includes(
+        String(item.status || "").toLowerCase()
+      )
+    );
+
+    document.getElementById("totalCount").textContent =
+      incidents.length;
+
+    document.getElementById("activeCount").textContent =
+      active.length;
+
+    document.getElementById("resolvedCount").textContent =
+      resolved.length;
+
+    activeContainer.innerHTML = active.length
+      ? active.map(item => createIncidentCard(item, false)).join("")
+      : '<div class="empty">🎉 No active incidents.</div>';
+
+    resolvedContainer.innerHTML = resolved.length
+      ? resolved.map(item => createIncidentCard(item, true)).join("")
+      : '<div class="empty">No resolved incidents found.</div>';
+
+  } catch (error) {
+
+    console.error("Incidents error:", error);
+
+    activeContainer.innerHTML =
+      `<div class="error">${escapeHTML(error.message)}</div>`;
+
+    resolvedContainer.innerHTML =
+      '<div class="empty">Unable to load incidents.</div>';
+  }
+}
+
+async function resolveIncident(id) {
+
+  if (!confirm("Are you sure you want to mark this incident as resolved?")) {
+    return;
+  }
+
+  try {
+
+    const response = await fetch(
+      API + "/api/incidents/" + encodeURIComponent(id) + "/close",
+      {
+        method: "PUT",
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+      alert("Please login again.");
+      window.location.href = "/index.html";
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to resolve incident");
+    }
+
+    alert("Incident marked as resolved!");
+    loadIncidents();
+
+  } catch (error) {
+
+    console.error("Resolve error:", error);
+
+    alert(
+      "Unable to resolve incident: " + error.message
+    );
+  }
+}
+
+if (token) {
+  loadIncidents();
+}
+
+</script>
+
+</body>
+</html>
